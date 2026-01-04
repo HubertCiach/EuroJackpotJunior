@@ -6,9 +6,13 @@ import org.example.domain.numberreceiver.dto.TicketDto;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+
+import static org.example.domain.numberreceiver.ValidationResult.INPUT_SUCCESS;
 
 /*
 * Klient podaje 5 liczb z 50 i 2 z 12
@@ -20,33 +24,76 @@ import java.util.UUID;
 public class NumberReceiverFacade {
 
     private final NumberValidator validator;
-    private final NumberReceiverRepository repository;
-    private final Clock clock;
+    private final DrawDateGenerator drawDateGenerator;
+    private final HashGenerable hashGenerator;
+    private final TicketRepository ticketRepository;
 
     public InputNumberResultDto inputNumbers(Set<Integer> numbersFromUser) {
-        boolean areAllNumbersInRange = validator.areAllNumbersInRange(numbersFromUser);
-        if (areAllNumbersInRange) {
-            String ticketId = UUID.randomUUID().toString();
-            LocalDateTime drawDate = LocalDateTime.now(clock);
-            Ticket savedTicket = repository.save(new Ticket(ticketId, drawDate, numbersFromUser));
-            return InputNumberResultDto.builder()
-                    .drawDate(savedTicket.drawDate())
-                    .ticketId(savedTicket.ticketId())
-                    .numbersFromUser(numbersFromUser)
-                    .message("success")
-                    .build();
+       List<ValidationResult> validationResultList = validator.validate(numbersFromUser);
+        if (!validationResultList.isEmpty()) {
+            String resultMessage = validator.createResultMessage();
+            return new InputNumberResultDto(resultMessage, null);
         }
-        return InputNumberResultDto.builder()
-                .message("failed")
+        LocalDateTime drawDate = drawDateGenerator.getNextDrawDate();
+        String hash = hashGenerator.getHash();
+
+        TicketDto generetedTicket = TicketDto
+                .builder()
+                .hash(hash)
+                .numbersFromUser(numbersFromUser)
+                .drawDate(drawDate)
                 .build();
+
+        Ticket savedTicket = Ticket
+                .builder()
+                .hash(generetedTicket.hash())
+                .drawDate(generetedTicket.drawDate())
+                .numbersFromUser(generetedTicket.numbersFromUser())
+                .build();
+
+
+        ticketRepository.save(savedTicket);
+        return new InputNumberResultDto(INPUT_SUCCESS.info, generetedTicket);
     }
 
-    public List<TicketDto> userNumbers(LocalDateTime date) {
-        List<Ticket> allTicketsByDrawDate = repository.findAllTicketsByDrawDate(date);
-        return allTicketsByDrawDate
+    public List<TicketDto> retrieveAllTicketsByNextDrawDate(LocalDateTime date) {
+        LocalDateTime drawDate = drawDateGenerator.getNextDrawDate();
+        if (date.isAfter(drawDate)) {
+            return Collections.emptyList();
+        }
+        return ticketRepository.findAllTicketsByDrawDate(drawDate)
                 .stream()
-                .map(TicketMapper::mapFromTicket)
-                .toList();
+                .filter(ticket -> ticket.drawDate().isEqual(drawDate))
+                .map(ticket -> TicketDto
+                        .builder()
+                        .hash(ticket.hash())
+                        .drawDate(ticket.drawDate())
+                        .numbersFromUser(ticket.numbersFromUser())
+                        .build())
+                .collect(Collectors.toList());
+    }
+    public LocalDateTime retrieveNextDrawDate() {
+        return drawDateGenerator.getNextDrawDate();
+    }
+
+
+
+//    public List<TicketDto> userNumbers(LocalDateTime date) {
+//        List<Ticket> allTicketsByDrawDate = repository.findAllTicketsByDrawDate(date);
+//        return allTicketsByDrawDate
+//                .stream()
+//                .map(TicketMapper::mapFromTicket)
+//                .toList();
+//    }
+
+    public TicketDto findByHash(String hash) {
+        Ticket ticket = ticketRepository.findByHash(hash);
+        return TicketDto
+                .builder()
+                .hash(ticket.hash())
+                .numbersFromUser(ticket.numbersFromUser())
+                .drawDate(ticket.drawDate())
+                .build();
     }
 
 }

@@ -4,15 +4,20 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.stream.Collectors;
 
-public class InMemoryNumberReceiverRepository implements NumberReceiverRepository {
+public class TicketRepositoryTestImpl implements TicketRepository {
+
     Map<String, Ticket> inMemoryDatabase = new ConcurrentHashMap<>();
 
     @Override
     public Ticket save(Ticket ticket) {
-        inMemoryDatabase.put(ticket.ticketId(), ticket);
+        inMemoryDatabase.put(ticket.hash(), ticket);
         return ticket;
+    }
+
+    @Override
+    public Ticket findByHash(String hash) {
+        return inMemoryDatabase.get(hash);
     }
 
     @Override
@@ -22,4 +27,6 @@ public class InMemoryNumberReceiverRepository implements NumberReceiverRepositor
                 .filter(ticket -> ticket.drawDate().equals(date))
                 .toList();
     }
+
+
 }
