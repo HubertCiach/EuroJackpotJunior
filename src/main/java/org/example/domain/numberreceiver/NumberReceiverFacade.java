@@ -72,19 +72,15 @@ public class NumberReceiverFacade {
                         .build())
                 .collect(Collectors.toList());
     }
+
     public LocalDateTime retrieveNextDrawDate() {
         return drawDateGenerator.getNextDrawDate();
     }
 
-
-
-//    public List<TicketDto> userNumbers(LocalDateTime date) {
-//        List<Ticket> allTicketsByDrawDate = repository.findAllTicketsByDrawDate(date);
-//        return allTicketsByDrawDate
-//                .stream()
-//                .map(TicketMapper::mapFromTicket)
-//                .toList();
-//    }
+    public List<TicketDto> retrieveAllTicketsByNextDrawDate() {
+        LocalDateTime nextDrawDate = drawDateGenerator.getNextDrawDate();
+        return retrieveAllTicketsByNextDrawDate(nextDrawDate);
+    }
 
     public TicketDto findByHash(String hash) {
         Ticket ticket = ticketRepository.findByHash(hash);
