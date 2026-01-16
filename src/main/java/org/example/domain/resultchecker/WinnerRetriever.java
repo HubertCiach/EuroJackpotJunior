@@ -12,18 +12,19 @@ import java.util.stream.Collectors;
 
     List<Player> retrieveAllWinners(List<Ticket> allTicketsByDate, Set<Integer> winningNumbers) {
         return allTicketsByDate.stream().map(ticket -> {
-            Set<Integer> correctNumbers = checkHeatenNumbers(winningNumbers, ticket);
+            Set<Integer> correctNumbers = checkCorrectNumbers(winningNumbers, ticket);
             return Player.builder()
                     .hash(ticket.hash())
                     .numbers(ticket.numbersFromUser())
                     .correctNumbers(correctNumbers)
                     .drawDate(ticket.drawDate())
+                    .isWinner(isWinner(correctNumbers))
                     .build();
         })
                 .toList();
     }
 
-    private Set<Integer> checkHeatenNumbers(Set<Integer> winningNumbers, Ticket ticket) {
+    private Set<Integer> checkCorrectNumbers(Set<Integer> winningNumbers, Ticket ticket) {
         return ticket.numbersFromUser().stream()
                 .filter(number -> winningNumbers.contains(number))
                 .collect(Collectors.toSet());

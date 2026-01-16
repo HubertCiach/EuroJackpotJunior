@@ -5,7 +5,8 @@ import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
 import org.example.domain.numbergenerator.NumberGeneratorFacade;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
 import org.example.domain.numberreceiver.dto.TicketDto;
-import org.example.domain.resultchecker.Dto.PlayerDto;
+import org.example.domain.resultchecker.Dto.PlayersDto;
+import org.example.domain.resultchecker.Dto.ResultDto;
 
 import java.util.List;
 import java.util.Set;
@@ -16,15 +17,23 @@ public class ResultCheckerFacade    {
     NumberGeneratorFacade numberGeneratorFacade;
     NumberReceiverFacade numberReceiverFacade;
     WinnerRetriever winnerRetriever;
+    PlayerRepository playerRepository;
 
-    public PlayerDto generateWinners() {
+    public PlayersDto generateWinners() {
         WinningNumbersDto winningNumbersDto = numberGeneratorFacade.generateWinningNumbers();
         Set<Integer> winningNumbers = winningNumbersDto.winningNumbers();
-
+        if (winningNumbers == null || winningNumbers.isEmpty()) {
+            return PlayersDto.builder()
+                    .message("failed")
+                    .build();
+        }
         List<TicketDto> ticketDtos = numberReceiverFacade.retrieveAllTicketsByNextDrawDate();
-
-        winnerRetriever.retrieveAllWinners(tickets, winningNumbers);
-
-        return null;
+        List<Ticket> tickets = Mapper.mapFromTicketDtoToTicket(ticketDtos);
+        List<Player> players = winnerRetriever.retrieveAllWinners(tickets, winningNumbers);
+        playerRepository.save(players);
+        return PlayersDto.builder()
+                .results(Mapper.mapFromPlayersToResultsDto(players))
+                .message("success")
+                .build();
     }
 }
