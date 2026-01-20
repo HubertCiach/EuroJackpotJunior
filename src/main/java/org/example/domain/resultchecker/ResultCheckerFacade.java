@@ -9,6 +9,7 @@ import org.example.domain.resultchecker.Dto.PlayersDto;
 import org.example.domain.resultchecker.Dto.ResultDto;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @AllArgsConstructor
@@ -34,6 +35,17 @@ public class ResultCheckerFacade    {
         return PlayersDto.builder()
                 .results(Mapper.mapFromPlayersToResultsDto(players))
                 .message("success")
+                .build();
+    }
+
+    public ResultDto findByHash(String hash) {
+        Player player = playerRepository.findById(hash).orElseThrow(() -> new RuntimeException("Player not found"));
+        return ResultDto.builder()
+                .hash(player.hash())
+                .numbers(player.numbers())
+                .correctNumbers(player.correctNumbers())
+                .drawDate(player.drawDate())
+                .isWinner(player.isWinner())
                 .build();
     }
 }
