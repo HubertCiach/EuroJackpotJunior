@@ -5,7 +5,7 @@ import java.util.Optional;
 public interface IsWinnerResultRepository {
     boolean existById(String hash);
 
-    void save(IsWinnerResult result);
+    IsWinnerResult save(IsWinnerResult result);
 
     Optional<IsWinnerResult> findById(String hash);
 }
