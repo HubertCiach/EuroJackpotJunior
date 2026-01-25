@@ -10,6 +10,5 @@ public record TicketDto(
         LocalDateTime drawDate,
         String hash,
         Set<Integer> numbersFromUser,
-        String message,
-        Integer age) {
+        String message) {
 }
