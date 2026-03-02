@@ -1,5 +1,7 @@
 package org.example.domain.numbergenerator;
 
+import org.example.domain.numbergenerator.Dto.SixRandomNumbersDto;
+
 import java.util.Set;
 
 public class NumberGeneratorTestImpl implements RandomNumberGenerable{
@@ -18,7 +20,9 @@ public class NumberGeneratorTestImpl implements RandomNumberGenerable{
 
 
     @Override
-    public Set<Integer> generateWinningNumbers() {
-        return generatedNumbers;
+    public SixRandomNumbersDto generateSixRandomNumbers() {
+        return SixRandomNumbersDto.builder()
+                .numbers(generatedNumbers)
+                .build();
     }
 }
