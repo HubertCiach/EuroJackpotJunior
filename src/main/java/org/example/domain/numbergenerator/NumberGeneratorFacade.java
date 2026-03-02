@@ -1,6 +1,7 @@
 package org.example.domain.numbergenerator;
 
 import lombok.AllArgsConstructor;
+import org.example.domain.numbergenerator.Dto.SixRandomNumbersDto;
 import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
 
@@ -17,15 +18,15 @@ public class NumberGeneratorFacade {
 
     public WinningNumbersDto generateWinningNumbers() {
         LocalDateTime nextDrawDate = numberReceiverFacade.retrieveNextDrawDate();
-        Set<Integer> winningNumbers = numberGenerator.generateWinningNumbers();
-        winningsNumberValidator.validate(winningNumbers);
+        SixRandomNumbersDto winningNumbers = numberGenerator.generateSixRandomNumbers();
+        winningsNumberValidator.validate(winningNumbers.numbers());
         winningNumbersRepository.save(WinningNumbers.builder()
                 .drawDate(nextDrawDate)
-                .winningNumbers(winningNumbers)
+                .winningNumbers(winningNumbers.numbers())
                 .build());
         return WinningNumbersDto.builder()
                 .drawDate(nextDrawDate)
-                .winningNumbers(winningNumbers)
+                .winningNumbers(winningNumbers.numbers())
                 .build();
     }
     public WinningNumbersDto retrieveWinningNumbersByDrawDate(LocalDateTime date) {

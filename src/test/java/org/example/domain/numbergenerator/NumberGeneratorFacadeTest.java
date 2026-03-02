@@ -1,7 +1,6 @@
 package org.example.domain.numbergenerator;
 
 import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
-import org.example.domain.numberreceiver.NumberReceiverConfiguration;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +21,7 @@ class NumberGeneratorFacadeTest {
     @Test
     public void it_should_return_set_of_required_size() {
 //        given
-        RandomNumberGenerable numberGenerator = new NumberGenerator();
+        RandomNumberGenerable numberGenerator = new NumberGeneratorTestImpl();
         when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(LocalDateTime.now());
         NumberGeneratorFacade numberGeneratorFacade = new NumberGeneratorConfiguration().createForTest(numberReceiverFacade, numberGenerator, winningNumbersRepository);
 //        when
@@ -34,7 +33,7 @@ class NumberGeneratorFacadeTest {
     @Test
     public void it_should_return_set_of_required_size_within_required_range() {
 //        given
-        RandomNumberGenerable numberGenerator = new NumberGenerator();
+        RandomNumberGenerable numberGenerator = new NumberGeneratorTestImpl();
         when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(LocalDateTime.now());
         NumberGeneratorFacade numberGeneratorFacade = new NumberGeneratorConfiguration().createForTest(numberReceiverFacade, numberGenerator, winningNumbersRepository);
 //        when
@@ -60,7 +59,7 @@ class NumberGeneratorFacadeTest {
     @Test
     public void it_should_return_collection_of_unique_values() {
 //        given
-        RandomNumberGenerable numberGenerator = new NumberGenerator();
+        RandomNumberGenerable numberGenerator = new NumberGeneratorTestImpl();
         when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(LocalDateTime.now());
         NumberGeneratorFacade numberGeneratorFacade = new NumberGeneratorConfiguration().createForTest(numberReceiverFacade, numberGenerator, winningNumbersRepository);
 //        when
