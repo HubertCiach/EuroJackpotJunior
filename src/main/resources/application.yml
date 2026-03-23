@@ -5,6 +5,7 @@ spring:
 
 eurojackpot:
   number-generator:
+    lotteryRunOccurrence: "0 0 12 * * 6"
     facade:
       count: 5
       lowerBand: 1
@@ -16,4 +17,5 @@ eurojackpot:
           port: 80
           connectionTimeout: 5000
           readTimeout: 5000
+
 
