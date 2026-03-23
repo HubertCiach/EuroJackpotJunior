@@ -15,10 +15,11 @@ public class NumberGeneratorFacade {
     private final RandomNumberGenerable numberGenerator;
     private final WinningNumbersRepository winningNumbersRepository;
     private final WinningsNumberValidator winningsNumberValidator;
+    private final NumberGeneratorFacadeConfigurationProperties properties;
 
     public WinningNumbersDto generateWinningNumbers() {
         LocalDateTime nextDrawDate = numberReceiverFacade.retrieveNextDrawDate();
-        SixRandomNumbersDto winningNumbers = numberGenerator.generateSixRandomNumbers();
+        SixRandomNumbersDto winningNumbers = numberGenerator.generateSixRandomNumbers(properties.count(), properties.lowerBand(), properties.upperBand());
         winningsNumberValidator.validate(winningNumbers.numbers());
         winningNumbersRepository.save(WinningNumbers.builder()
                 .drawDate(nextDrawDate)

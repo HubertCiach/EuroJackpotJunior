@@ -17,7 +17,7 @@ import org.testcontainers.utility.DockerImageName;
 
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 
-@SpringBootTest(classes = EuroJackpotJunior.class)
+@SpringBootTest(classes = EuroJackpotJuniorSpringBootApplication.class)
 @ActiveProfiles("integration")
 @Testcontainers
 @AutoConfigureMockMvc
@@ -37,8 +37,8 @@ public class BaseIntegrationTest {
     @DynamicPropertySource
     public static void propertyOverride(DynamicPropertyRegistry registry) {
         registry.add("spring.data.mongodb.uri", mongoDBContainer::getReplicaSetUrl);
-//        registry.add("offer.http.client.config.uri", () -> WIRE_MOCK_HOST);
-//        registry.add("offer.http.client.config.port", () -> wireMockServer.getPort());
+        registry.add("eurojackpot.number-generator.http.client.config.uri", () -> WIRE_MOCK_HOST);
+        registry.add("eurojackpot.number-generator.http.client.config.port", () -> wireMockServer.getPort());
     }
 
     @RegisterExtension

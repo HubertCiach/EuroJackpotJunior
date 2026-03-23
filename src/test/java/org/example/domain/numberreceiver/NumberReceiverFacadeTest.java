@@ -35,7 +35,7 @@ class NumberReceiverFacadeTest {
     public void should_return_success_when_user_give_5_numbers_in_range() {
 //        given
         HashGenerable hashGenerator = new HashGeneratorTestImpl();
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4, 5);
         DrawDateGenerator drawDateGenerator = new DrawDateGenerator(clock);
         TicketDto expectedTicket = TicketDto.builder()
@@ -43,6 +43,7 @@ class NumberReceiverFacadeTest {
                 .hash(hashGenerator.getHash())
                 .numbersFromUser(numbersFromUser)
                 .build();
+
 //        when
         InputNumberResultDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
 //        then
@@ -54,7 +55,7 @@ class NumberReceiverFacadeTest {
     public void should_return_failed_when_user_give_less_than_5_numbers() {
 //        given
         HashGenerable hashGenerator = new HashGeneratorTestImpl();
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4);
 //        when
         InputNumberResultDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
@@ -67,7 +68,7 @@ class NumberReceiverFacadeTest {
     public void should_return_failed_when_user_give_more_than_5_numbers() {
 //        given
         HashGenerable hashGenerator = new HashGeneratorTestImpl();
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4, 5, 6);
 //        when
         InputNumberResultDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
@@ -80,7 +81,7 @@ class NumberReceiverFacadeTest {
     public void should_return_failed_when_user_give_number_out_of_range_of_1_to_50() {
 //        given
         HashGenerable hashGenerator = new HashGeneratorTestImpl();
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4, 60);
 //        when
         InputNumberResultDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
@@ -93,7 +94,7 @@ class NumberReceiverFacadeTest {
     public void it_should_return_correct_hash() {
 //        given
         HashGenerable hashGenerator = new HashGenerator();
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4, 5);
 //    when
         String hash = numberReceiverFacade.inputNumbers(numbersFromUser).ticketDto().hash();
@@ -109,7 +110,7 @@ class NumberReceiverFacadeTest {
 //        given
         HashGenerable hashGenerator = new HashGeneratorTestImpl();
         Clock clock = Clock.fixed(LocalDateTime.of(2026, 1, 2, 10, 0, 0).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"));
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4, 5);
 //        when
         LocalDateTime nextDrawDate = numberReceiverFacade.inputNumbers(numbersFromUser).ticketDto().drawDate();
@@ -123,7 +124,7 @@ class NumberReceiverFacadeTest {
 //    given
         HashGenerable hashGenerator = new HashGeneratorTestImpl();
         Clock clock = Clock.fixed(LocalDateTime.of(2026, 1, 3, 12, 0, 0).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"));
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4, 5);
 //        when
         LocalDateTime nextDrawDate = numberReceiverFacade.inputNumbers(numbersFromUser).ticketDto().drawDate();
@@ -137,7 +138,7 @@ class NumberReceiverFacadeTest {
         //    given
         HashGenerable hashGenerator = new HashGeneratorTestImpl();
         Clock clock = Clock.fixed(LocalDateTime.of(2026, 1, 3, 14, 0, 0).toInstant(ZoneOffset.UTC), ZoneId.of("UTC"));
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4, 5);
 //        when
         LocalDateTime nextDrawDate = numberReceiverFacade.inputNumbers(numbersFromUser).ticketDto().drawDate();
@@ -151,7 +152,7 @@ class NumberReceiverFacadeTest {
 //        given
         HashGenerable hashGenerator = new HashGenerator();
         DrawDateGenerator drawDateGenerator = new DrawDateGenerator(clock);
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4, 5);
         Set<Integer> numbersFromUser1 = Set.of(1, 2, 3, 4, 6);
         numberReceiverFacade.inputNumbers(numbersFromUser);
@@ -167,7 +168,7 @@ class NumberReceiverFacadeTest {
 //        given
         HashGenerable hashGenerator = new HashGenerator();
         DrawDateGenerator drawDateGenerator = new DrawDateGenerator(clock);
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
 //        when
         List<TicketDto> ticketDtos = numberReceiverFacade.retrieveAllTicketsByNextDrawDate(drawDateGenerator.getNextDrawDate());
 //        then
@@ -179,7 +180,7 @@ class NumberReceiverFacadeTest {
     public void it_should_return_empty_collections_if_given_date_is_after_next_drawDate() {
 //        given
         HashGenerable hashGenerator = new HashGeneratorTestImpl();
-        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().createForTest(hashGenerator, clock, ticketRepository);
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numberFromUser = Set.of(1,2,3,4,5);
 //        when
         InputNumberResultDto inputNumberResultDto = numberReceiverFacade.inputNumbers(numberFromUser);
