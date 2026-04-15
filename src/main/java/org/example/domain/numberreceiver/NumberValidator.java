@@ -14,13 +14,14 @@ class NumberValidator {
     private static final int MINIMAL_NUMBER_FROM_USER = 1;
     private static final int MAXIMAL_NUMBER_FROM_USER = 50;
 
-    List<ValidationResult> errors = new LinkedList<>();
+    List<ValidationResult> errors;
 
     public NumberValidator() {
 
     }
 
     List<ValidationResult> validate(Set<Integer> numbersFromUser) {
+        errors = new LinkedList<>();
         if (!isNumbersSizeEqualFive(numbersFromUser)) {
             errors.add(ValidationResult.NOT_FIVE_NUMBERS_GIVEN);
         }

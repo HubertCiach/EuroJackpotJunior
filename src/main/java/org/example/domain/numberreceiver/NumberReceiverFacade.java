@@ -1,15 +1,13 @@
 package org.example.domain.numberreceiver;
 
 import lombok.AllArgsConstructor;
-import org.example.domain.numberreceiver.dto.InputNumberResultDto;
+import org.example.domain.numberreceiver.dto.NumberReceiverResponseDto;
 import org.example.domain.numberreceiver.dto.TicketDto;
 
-import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import static org.example.domain.numberreceiver.ValidationResult.INPUT_SUCCESS;
@@ -28,11 +26,11 @@ public class NumberReceiverFacade {
     private final HashGenerable hashGenerator;
     private final TicketRepository ticketRepository;
 
-    public InputNumberResultDto inputNumbers(Set<Integer> numbersFromUser) {
+    public NumberReceiverResponseDto inputNumbers(Set<Integer> numbersFromUser) {
        List<ValidationResult> validationResultList = validator.validate(numbersFromUser);
         if (!validationResultList.isEmpty()) {
             String resultMessage = validator.createResultMessage();
-            return new InputNumberResultDto(resultMessage, null);
+            return new NumberReceiverResponseDto(resultMessage, null);
         }
         LocalDateTime drawDate = drawDateGenerator.getNextDrawDate();
         String hash = hashGenerator.getHash();
@@ -53,7 +51,7 @@ public class NumberReceiverFacade {
 
 
         ticketRepository.save(savedTicket);
-        return new InputNumberResultDto(INPUT_SUCCESS.info, generetedTicket);
+        return new NumberReceiverResponseDto(INPUT_SUCCESS.info, generetedTicket);
     }
 
     public List<TicketDto> retrieveAllTicketsByNextDrawDate(LocalDateTime date) {
