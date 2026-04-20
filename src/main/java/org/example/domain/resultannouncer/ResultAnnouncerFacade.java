@@ -1,8 +1,8 @@
 package org.example.domain.resultannouncer;
 
 import lombok.AllArgsConstructor;
-import org.example.domain.resultannouncer.Dto.IsWinnerResultAnnouncerDto;
-import org.example.domain.resultannouncer.Dto.IsWinnerResultDto;
+import org.example.domain.resultannouncer.Dto.ResultAnnouncerResponseDto;
+import org.example.domain.resultannouncer.Dto.ResponseDto;
 import org.example.domain.resultchecker.Dto.ResultDto;
 import org.example.domain.resultchecker.ResultCheckerFacade;
 
@@ -20,34 +20,34 @@ public class ResultAnnouncerFacade {
     public static final LocalTime RESULTS_ANNOUNCEMENT_TIME = LocalTime.of(12, 0).plusMinutes(5);
     private final Clock clock;
 
-    public IsWinnerResultAnnouncerDto checkTicket(String hash) {
-        if (isWinnerResultRepository.existById(hash)){
+    public ResultAnnouncerResponseDto checkTicket(String hash) {
+        if (isWinnerResultRepository.existsById(hash)){
             Optional<IsWinnerResult> isWinnerResultCashed = isWinnerResultRepository.findById(hash);
             if (isWinnerResultCashed.isPresent()) {
-                return new IsWinnerResultAnnouncerDto(Mapper.mapToIsWinnerResultDto(isWinnerResultCashed.get()), CHECKED.info);
+                return new ResultAnnouncerResponseDto(Mapper.mapToIsWinnerResultDto(isWinnerResultCashed.get()), CHECKED.info);
             }
         }
         ResultDto resultDto = resultCheckerFacade.findByHash(hash);
         if (resultDto == null) {
-            return new IsWinnerResultAnnouncerDto(null, HASH_DOES_NOT_EXIST.info);
+            return new ResultAnnouncerResponseDto(null, HASH_DOES_NOT_EXIST.info);
         }
-        IsWinnerResultDto isWinnerResultDto = buildIsWinnerResultDto(resultDto);
+        ResponseDto isWinnerResultDto = buildIsWinnerResultDto(resultDto);
         IsWinnerResult result = buildIsWinnerResult(isWinnerResultDto);
         isWinnerResultRepository.save(result);
-        if (isWinnerResultRepository.existById(hash) && !isAfterResultAnnouncementTime(resultDto)) {
-            return new IsWinnerResultAnnouncerDto(isWinnerResultDto, WAIT.info);
+        if (isWinnerResultRepository.existsById(hash) && !isAfterResultAnnouncementTime(resultDto)) {
+            return new ResultAnnouncerResponseDto(isWinnerResultDto, WAIT.info);
         }
 
         if (resultCheckerFacade.findByHash(hash).isWinner()) {
-            return new IsWinnerResultAnnouncerDto(isWinnerResultDto, WIN.info);
+            return new ResultAnnouncerResponseDto(isWinnerResultDto, WIN.info);
         }
-        return new IsWinnerResultAnnouncerDto(isWinnerResultDto, LOSE.info);
+        return new ResultAnnouncerResponseDto(isWinnerResultDto, LOSE.info);
     }
 
 
 
-    private static IsWinnerResultDto buildIsWinnerResultDto(ResultDto byHash) {
-        return IsWinnerResultDto.builder()
+    private static ResponseDto buildIsWinnerResultDto(ResultDto byHash) {
+        return ResponseDto.builder()
                 .hash(byHash.hash())
                 .numbersFromUser(byHash.numbers())
                 .correctNumbers(byHash.correctNumbers())
@@ -55,7 +55,7 @@ public class ResultAnnouncerFacade {
                 .isWinner(byHash.isWinner())
                 .build();
     }
-    private static IsWinnerResult buildIsWinnerResult(IsWinnerResultDto isWinnerResultDto) {
+    private static IsWinnerResult buildIsWinnerResult(ResponseDto isWinnerResultDto) {
         return IsWinnerResult.builder()
                 .hash(isWinnerResultDto.hash())
                 .numbersFromUser(isWinnerResultDto.numbersFromUser())

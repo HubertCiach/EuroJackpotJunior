@@ -10,10 +10,10 @@ import java.util.stream.Collectors;
  class WinnerRetriever {
     private final static int CORRECT_NUMBERS_WHEN_PLAYER_WON = 3;
 
-    List<Player> retrieveAllWinners(List<Ticket> allTicketsByDate, Set<Integer> winningNumbers) {
+    List<LotteryResult> retrieveAllWinners(List<Ticket> allTicketsByDate, Set<Integer> winningNumbers) {
         return allTicketsByDate.stream().map(ticket -> {
             Set<Integer> correctNumbers = checkCorrectNumbers(winningNumbers, ticket);
-            return Player.builder()
+            return LotteryResult.builder()
                     .hash(ticket.hash())
                     .numbers(ticket.numbersFromUser())
                     .correctNumbers(correctNumbers)

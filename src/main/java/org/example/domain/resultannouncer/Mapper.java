@@ -1,10 +1,10 @@
 package org.example.domain.resultannouncer;
 
-import org.example.domain.resultannouncer.Dto.IsWinnerResultDto;
+import org.example.domain.resultannouncer.Dto.ResponseDto;
 
 public class Mapper {
-    static IsWinnerResultDto mapToIsWinnerResultDto(IsWinnerResult isWinnerResult) {
-        return IsWinnerResultDto.builder()
+    static ResponseDto mapToIsWinnerResultDto(IsWinnerResult isWinnerResult) {
+        return ResponseDto.builder()
                 .hash(isWinnerResult.hash())
                 .drawDate(isWinnerResult.drawDate())
                 .numbersFromUser(isWinnerResult.numbersFromUser())

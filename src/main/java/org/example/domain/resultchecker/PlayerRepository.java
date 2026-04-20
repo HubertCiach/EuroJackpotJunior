@@ -1,10 +1,12 @@
 package org.example.domain.resultchecker;
 
-import java.util.List;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.repository.MongoRepository;
+
 import java.util.Optional;
 
-public interface PlayerRepository {
-    List<Player> save(List<Player> players);
+@Document
+public interface PlayerRepository extends MongoRepository<LotteryResult, String> {
 
-    Optional<Player> findById(String hash);
+    Optional<LotteryResult> findById(String hash);
 }

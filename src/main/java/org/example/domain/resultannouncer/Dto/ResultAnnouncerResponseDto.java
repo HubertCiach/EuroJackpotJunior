@@ -1,5 +1,5 @@
 package org.example.domain.resultannouncer.Dto;
 
-public record IsWinnerResultAnnouncerDto(IsWinnerResultDto isWinnerResultDto,
+public record ResultAnnouncerResponseDto(ResponseDto responseDto,
                                          String message) {
 }

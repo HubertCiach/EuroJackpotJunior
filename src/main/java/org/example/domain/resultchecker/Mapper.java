@@ -17,7 +17,7 @@ public class Mapper {
                 .toList();
     }
 
-    static List<ResultDto> mapFromPlayersToResultsDto(List<Player> players) {
+    static List<ResultDto> mapFromPlayersToResultsDto(List<LotteryResult> players) {
         return players.stream()
                 .map(player -> ResultDto.builder()
                         .correctNumbers(player.correctNumbers())

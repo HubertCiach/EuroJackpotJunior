@@ -8,7 +8,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
-public class SecureRandomNumberGenerator implements RandomNumberGenerable{
+public class SecureRandomNumberGenerator {
 
     private final int LOWER_BAND = 1;
     private final int UPPER_BAND = 50;

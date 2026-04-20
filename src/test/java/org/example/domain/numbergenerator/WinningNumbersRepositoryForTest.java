@@ -18,7 +18,7 @@ public class WinningNumbersRepositoryForTest implements WinningNumbersRepository
     private final Map<LocalDateTime, WinningNumbers> winningNumbersList = new ConcurrentHashMap<>();
 
     @Override
-    public Optional<WinningNumbers> findNumbersByDate(LocalDateTime date) {
+    public Optional<WinningNumbers> findNumbersByDrawDate(LocalDateTime date) {
         return Optional.ofNullable(winningNumbersList.get(date));
     }
 
@@ -34,7 +34,7 @@ public class WinningNumbersRepositoryForTest implements WinningNumbersRepository
     }
 
     @Override
-    public boolean existsByDate(LocalDateTime nextDrawDate) {
+    public boolean existsByDrawDate(LocalDateTime nextDrawDate) {
         winningNumbersList.get(nextDrawDate);
         return true;
     }
