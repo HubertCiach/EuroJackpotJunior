@@ -38,7 +38,8 @@ public class ResultCheckerFacade    {
     }
 
     public ResultDto findByHash(String hash) {
-        LotteryResult player = playerRepository.findById(hash).orElseThrow(() -> new RuntimeException("Player not found"));
+        LotteryResult player = playerRepository.findById(hash)
+                .orElseThrow(() -> new PlayerResultNotFoundException("Not found for id: " + hash));
         return ResultDto.builder()
                 .hash(player.hash())
                 .numbers(player.numbers())

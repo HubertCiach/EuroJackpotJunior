@@ -8,5 +8,5 @@ import java.util.Optional;
 @Document
 public interface PlayerRepository extends MongoRepository<LotteryResult, String> {
 
-    Optional<LotteryResult> findById(String hash);
+//    Optional<LotteryResult> findById(String hash);
 }
