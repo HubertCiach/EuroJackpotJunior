@@ -7,14 +7,12 @@ import org.example.domain.numberreceiver.dto.TicketDto;
 import org.example.domain.resultchecker.Dto.PlayersDto;
 import org.example.domain.resultchecker.Dto.ResultDto;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -28,7 +26,7 @@ class ResultCheckerFacadeTest {
     public void it_should_generate_all_players_with_correct_message() {
 //        given
         LocalDateTime nextDrawDate = LocalDateTime.of(2026, 1, 17, 12, 0, 0);
-        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().createForTest(numberGeneratorFacade, numberReceiverFacade, playerRepository);
+        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
         when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
                         .winningNumbers(Set.of(1, 2, 3, 4, 5))
                 .build());
@@ -84,7 +82,7 @@ class ResultCheckerFacadeTest {
         when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
                         .winningNumbers(null)
                 .build());
-        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().createForTest(numberGeneratorFacade, numberReceiverFacade, playerRepository);
+        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
 //        when
         PlayersDto playersDto = resultCheckerFacade.generateWinners();
 //        then
@@ -98,7 +96,7 @@ class ResultCheckerFacadeTest {
         when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
                 .winningNumbers(Set.of())
                 .build());
-        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().createForTest(numberGeneratorFacade, numberReceiverFacade, playerRepository);
+        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
 //        when
         PlayersDto playersDto = resultCheckerFacade.generateWinners();
 //        then
@@ -109,7 +107,7 @@ class ResultCheckerFacadeTest {
     @Test
     public void it_should_generate_result_with_correct_credentials() {
         LocalDateTime nextDrawDate = LocalDateTime.of(2026, 1, 17, 12, 0, 0);
-        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().createForTest(numberGeneratorFacade, numberReceiverFacade, playerRepository);
+        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
         when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
                 .winningNumbers(Set.of(1, 2, 3, 4, 5))
                 .build());

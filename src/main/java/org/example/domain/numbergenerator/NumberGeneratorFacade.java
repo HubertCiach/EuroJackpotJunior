@@ -30,7 +30,7 @@ public class NumberGeneratorFacade {
                 .build();
     }
     public WinningNumbersDto retrieveWinningNumbersByDrawDate(LocalDateTime date) {
-        WinningNumbers winningNumbers = winningNumbersRepository.findNumbersByDate(date)
+        WinningNumbers winningNumbers = winningNumbersRepository.findNumbersByDrawDate(date)
                 .orElseThrow(() -> new WinningNumbersNotFoundException("numbers not found"));
         return WinningNumbersDto.builder()
                 .drawDate(date)
@@ -40,7 +40,7 @@ public class NumberGeneratorFacade {
 
     public boolean areWinningNumbersGeneratedByDate() {
         LocalDateTime nextDrawDate = numberReceiverFacade.retrieveNextDrawDate();
-        return winningNumbersRepository.existsByDate(nextDrawDate);
+        return winningNumbersRepository.existsByDrawDate(nextDrawDate);
     }
 
 }

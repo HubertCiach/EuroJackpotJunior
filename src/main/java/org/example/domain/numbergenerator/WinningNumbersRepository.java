@@ -8,9 +8,9 @@ import java.util.Optional;
 
 @Repository
 public interface WinningNumbersRepository extends MongoRepository<WinningNumbers, String> {
-    Optional<WinningNumbers> findNumbersByDate(LocalDateTime date);
+    Optional<WinningNumbers> findNumbersByDrawDate(LocalDateTime date);
 
 //    void save(WinningNumbers winningNumbers);
 
-    boolean existsByDate(LocalDateTime nextDrawDate);
+    boolean existsByDrawDate(LocalDateTime nextDrawDate);
 }

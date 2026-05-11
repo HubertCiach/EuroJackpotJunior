@@ -1,11 +1,10 @@
 package org.example.domain.resultannouncer;
 
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.stereotype.Repository;
+
 import java.util.Optional;
 
-public interface IsWinnerResultRepository {
-    boolean existById(String hash);
-
-    IsWinnerResult save(IsWinnerResult result);
-
-    Optional<IsWinnerResult> findById(String hash);
+@Repository
+public interface IsWinnerResultRepository extends MongoRepository<IsWinnerResult, String> {
 }

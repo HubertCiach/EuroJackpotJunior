@@ -9,7 +9,6 @@ import org.example.domain.resultchecker.Dto.PlayersDto;
 import org.example.domain.resultchecker.Dto.ResultDto;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 @AllArgsConstructor
@@ -30,7 +29,7 @@ public class ResultCheckerFacade    {
         }
         List<TicketDto> ticketDtos = numberReceiverFacade.retrieveAllTicketsByNextDrawDate();
         List<Ticket> tickets = Mapper.mapFromTicketDtoToTicket(ticketDtos);
-        List<Player> players = winnerRetriever.retrieveAllWinners(tickets, winningNumbers);
+        List<LotteryResult> players = winnerRetriever.retrieveAllWinners(tickets, winningNumbers);
         playerRepository.save(players);
         return PlayersDto.builder()
                 .results(Mapper.mapFromPlayersToResultsDto(players))
@@ -39,7 +38,8 @@ public class ResultCheckerFacade    {
     }
 
     public ResultDto findByHash(String hash) {
-        Player player = playerRepository.findById(hash).orElseThrow(() -> new RuntimeException("Player not found"));
+        LotteryResult player = playerRepository.findById(hash)
+                .orElseThrow(() -> new PlayerResultNotFoundException("Not found for id: " + hash));
         return ResultDto.builder()
                 .hash(player.hash())
                 .numbers(player.numbers())

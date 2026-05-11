@@ -9,7 +9,7 @@ package org.example.domain.numberreceiver;
 
 
 
-import org.example.domain.numberreceiver.dto.InputNumberResultDto;
+import org.example.domain.numberreceiver.dto.NumberReceiverResponseDto;
 import org.example.domain.numberreceiver.dto.TicketDto;
 import org.junit.jupiter.api.Test;
 
@@ -45,9 +45,9 @@ class NumberReceiverFacadeTest {
                 .build();
 
 //        when
-        InputNumberResultDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
+        NumberReceiverResponseDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
 //        then
-        InputNumberResultDto expectedResult = new InputNumberResultDto(ValidationResult.INPUT_SUCCESS.info, expectedTicket);
+        NumberReceiverResponseDto expectedResult = new NumberReceiverResponseDto(ValidationResult.INPUT_SUCCESS.info, expectedTicket);
         assertThat(result).isEqualTo(expectedResult);
     }
 
@@ -58,9 +58,9 @@ class NumberReceiverFacadeTest {
         NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4);
 //        when
-        InputNumberResultDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
+        NumberReceiverResponseDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
 //        then
-        InputNumberResultDto expectedResult = new InputNumberResultDto(ValidationResult.NOT_FIVE_NUMBERS_GIVEN.info, null);
+        NumberReceiverResponseDto expectedResult = new NumberReceiverResponseDto(ValidationResult.NOT_FIVE_NUMBERS_GIVEN.info, null);
         assertThat(result).isEqualTo(expectedResult);
     }
 
@@ -71,9 +71,9 @@ class NumberReceiverFacadeTest {
         NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4, 5, 6);
 //        when
-        InputNumberResultDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
+        NumberReceiverResponseDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
 //        then
-        InputNumberResultDto expectedResult = new InputNumberResultDto(ValidationResult.NOT_FIVE_NUMBERS_GIVEN.info, null);
+        NumberReceiverResponseDto expectedResult = new NumberReceiverResponseDto(ValidationResult.NOT_FIVE_NUMBERS_GIVEN.info, null);
         assertThat(result).isEqualTo(expectedResult);
     }
 
@@ -84,9 +84,9 @@ class NumberReceiverFacadeTest {
         NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numbersFromUser = Set.of(1, 2, 3, 4, 60);
 //        when
-        InputNumberResultDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
+        NumberReceiverResponseDto result = numberReceiverFacade.inputNumbers(numbersFromUser);
 //        then
-        InputNumberResultDto expectedResult = new InputNumberResultDto(ValidationResult.NOT_IN_RANGE.info, null);
+        NumberReceiverResponseDto expectedResult = new NumberReceiverResponseDto(ValidationResult.NOT_IN_RANGE.info, null);
         assertThat(result).isEqualTo(expectedResult);
     }
 
@@ -183,8 +183,8 @@ class NumberReceiverFacadeTest {
         NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
         Set<Integer> numberFromUser = Set.of(1,2,3,4,5);
 //        when
-        InputNumberResultDto inputNumberResultDto = numberReceiverFacade.inputNumbers(numberFromUser);
-        LocalDateTime drawDate = inputNumberResultDto.ticketDto().drawDate();
+        NumberReceiverResponseDto numberReceiverResponseDto = numberReceiverFacade.inputNumbers(numberFromUser);
+        LocalDateTime drawDate = numberReceiverResponseDto.ticketDto().drawDate();
 //        then
         List<TicketDto> ticketDtos = numberReceiverFacade.retrieveAllTicketsByNextDrawDate(drawDate.plusDays(1));
         assertThat(ticketDtos).isEmpty();
