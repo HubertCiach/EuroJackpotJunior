@@ -1,5 +1,6 @@
 package org.example.infrastructure.numberreceiver.controller;
 
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
 import org.example.domain.numberreceiver.dto.NumberReceiverResponseDto;
@@ -20,7 +21,7 @@ public class inputNumbersRestController {
     private final NumberReceiverFacade numberReceiverFacade;
 
     @PostMapping("/inputNumbers")
-    public ResponseEntity<NumberReceiverResponseDto> inputNumbers(@RequestBody InputNumbersRequestDto requestDto) {
+    public ResponseEntity<NumberReceiverResponseDto> inputNumbers(@RequestBody @Valid InputNumbersRequestDto requestDto) {
         Set<Integer> integers = new HashSet<>(requestDto.inputNumbers());
         NumberReceiverResponseDto numberReceiverResponseDto = numberReceiverFacade.inputNumbers(integers);
         return ResponseEntity.ok(numberReceiverResponseDto);
