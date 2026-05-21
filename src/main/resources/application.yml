@@ -19,3 +19,5 @@ eurojackpot:
           port: 80
           connectionTimeout: 5000
           readTimeout: 5000
+  number-checker:
+    lotteryRunOccurrence: "0 55 11 * * 6"

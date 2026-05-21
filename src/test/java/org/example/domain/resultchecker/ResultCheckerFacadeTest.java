@@ -47,7 +47,7 @@ class ResultCheckerFacadeTest {
                         .build())
         );
 //        when
-        PlayersDto playersDto = resultCheckerFacade.generateWinners();
+        PlayersDto playersDto = resultCheckerFacade.generateResults();
         List<ResultDto> results = playersDto.results();
         ResultDto resultDto = ResultDto.builder()
                 .hash("1")
@@ -84,7 +84,7 @@ class ResultCheckerFacadeTest {
                 .build());
         ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
 //        when
-        PlayersDto playersDto = resultCheckerFacade.generateWinners();
+        PlayersDto playersDto = resultCheckerFacade.generateResults();
 //        then
         String message = playersDto.message();
         assertThat(message).isEqualTo("failed");
@@ -98,7 +98,7 @@ class ResultCheckerFacadeTest {
                 .build());
         ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
 //        when
-        PlayersDto playersDto = resultCheckerFacade.generateWinners();
+        PlayersDto playersDto = resultCheckerFacade.generateResults();
 //        then
         String message = playersDto.message();
         assertThat(message).isEqualTo("failed");
@@ -118,8 +118,8 @@ class ResultCheckerFacadeTest {
                         .numbersFromUser(Set.of(1, 2, 10, 12, 50))
                         .build())
         );
-        resultCheckerFacade.generateWinners();
-        ResultDto byHash = resultCheckerFacade.findByHash(hash);
+        resultCheckerFacade.generateResults();
+        ResultDto byHash = resultCheckerFacade.findByTicketId(hash);
 
         ResultDto expectedResult = ResultDto.builder()
                 .hash(hash)

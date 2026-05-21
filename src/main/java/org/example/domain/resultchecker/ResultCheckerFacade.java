@@ -19,7 +19,7 @@ public class ResultCheckerFacade    {
     WinnerRetriever winnerRetriever;
     PlayerRepository playerRepository;
 
-    public PlayersDto generateWinners() {
+    public PlayersDto generateResults() {
         WinningNumbersDto winningNumbersDto = numberGeneratorFacade.generateWinningNumbers();
         Set<Integer> winningNumbers = winningNumbersDto.winningNumbers();
         if (winningNumbers == null || winningNumbers.isEmpty()) {
@@ -30,16 +30,16 @@ public class ResultCheckerFacade    {
         List<TicketDto> ticketDtos = numberReceiverFacade.retrieveAllTicketsByNextDrawDate();
         List<Ticket> tickets = Mapper.mapFromTicketDtoToTicket(ticketDtos);
         List<LotteryResult> players = winnerRetriever.retrieveAllWinners(tickets, winningNumbers);
-        playerRepository.save(players);
+        playerRepository.saveAll(players);
         return PlayersDto.builder()
                 .results(Mapper.mapFromPlayersToResultsDto(players))
                 .message("success")
                 .build();
     }
 
-    public ResultDto findByHash(String hash) {
-        LotteryResult player = playerRepository.findById(hash)
-                .orElseThrow(() -> new PlayerResultNotFoundException("Not found for id: " + hash));
+    public ResultDto findByTicketId(String ticketId) {
+        LotteryResult player = playerRepository.findById(ticketId)
+                .orElseThrow(() -> new PlayerResultNotFoundException("Not found for id: " + ticketId));
         return ResultDto.builder()
                 .hash(player.hash())
                 .numbers(player.numbers())

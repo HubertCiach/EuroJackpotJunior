@@ -3,11 +3,16 @@ package org.example.feature;
 import com.github.dockerjava.zerodep.shaded.org.apache.hc.client5.http.impl.Wire;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import org.example.BaseIntegrationTest;
+import org.example.domain.AdjustableClock;
 import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
 import org.example.domain.numbergenerator.NumberGeneratorFacade;
 import org.example.domain.numbergenerator.RandomNumberGenerable;
 import org.example.domain.numbergenerator.WinningNumbersNotFoundException;
 import org.example.domain.numberreceiver.dto.NumberReceiverResponseDto;
+import org.example.domain.resultannouncer.Dto.ResultAnnouncerResponseDto;
+import org.example.domain.resultchecker.Dto.ResultDto;
+import org.example.domain.resultchecker.PlayerResultNotFoundException;
+import org.example.domain.resultchecker.ResultCheckerFacade;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -31,10 +36,16 @@ public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationT
     @Autowired
     NumberGeneratorFacade numberGeneratorFacade;
 
+    @Autowired
+    ResultCheckerFacade resultCheckerFacade;
+
+    @Autowired
+    private AdjustableClock clock;
+
     @Test
     public void should_user_win_and_system_should_generate_winners() throws Exception {
 
-        //    step 1: external service returns 6 random numbers (1,2,3,4,5,6)
+        //    step 1: external service returns 5 random numbers (1,2,3,4,5)
 //        given
         wireMockServer.stubFor(WireMock.get("/api/v1.0/random?min=16max=996count=5")
                         .willReturn(WireMock.aResponse()
@@ -69,14 +80,17 @@ public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationT
         MvcResult mvcResult = performPostInputNumbers.andExpect(status().isOk()).andReturn();
         String json = mvcResult.getResponse().getContentAsString();
         NumberReceiverResponseDto numberReceiverResponseDto = objectMapper.readValue(json, NumberReceiverResponseDto.class);
+        String ticketId = numberReceiverResponseDto.ticketDto().hash();
         assertAll(
                 () -> assertThat(numberReceiverResponseDto.ticketDto().drawDate()).isEqualTo(drawDate),
-                () -> assertThat(numberReceiverResponseDto.ticketDto().hash()).isNotNull(),
+                () -> assertThat(ticketId).isNotNull(),
                 () -> assertThat(numberReceiverResponseDto.message()).isEqualTo("SUCCESS")
         );
 
 
         //    step 4: user made GET /results/notExistingId and system returned 404(NOT_FOUND) and body with message (Not found for id: notExistingId and status NOT_FOUND)
+
+
         ResultActions performGetResultsWithNotExistingId = mockMvc.perform(get("/results/" + "notExistingId"));
 
         performGetResultsWithNotExistingId.andExpect(status().isNotFound())
@@ -87,10 +101,43 @@ public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationT
                         }
                         """.trim()));
 
-        //    step 5: 3 days and 1 minute passed, and it is 1 minute after the draw date (19.11.2022 12:01)
-        //    step 6: system generated result for TicketId: sampleTicketId with draw date 19.11.2022 12:00, and saved it with 6 hits
-        //    step 7: 3 hours passed, and it is 1 minute after announcement time (19.11.2022 15:01)
+        //    step 5: 3 days and 55 minute passed, and it is 5 minutes before the draw date (19.11.2022 11:55)
+
+
+        clock.plusDaysAndMinutes(3, 55);
+
+
+        //    step 6: system generated result for TicketId: sampleTicketId with draw date 19.11.2022 12:00, and saved it with 5 hits
+
+
+        await().atMost(Duration.ofSeconds(20))
+                .pollInterval(Duration.ofSeconds(1L))
+                .until(() -> {
+                            try {
+                                ResultDto resultDto = resultCheckerFacade.findByTicketId(ticketId);
+                                return !resultDto.numbers().isEmpty();
+                            } catch (PlayerResultNotFoundException e) {
+                                return false;
+                            }
+                        }
+                );
+
+        //    step 7: 6 minutes passed, and it is 1 minute after draw time (19.11.2022 12:01)
+
+        clock.plusMinutes(6);
+
+
         //    step 8: user made GET /results/sampleTicketId and system returned 200 (OK)
+
+        ResultActions performGetResultsWithExistingId = mockMvc.perform(get("/results/" + ticketId));
+
+        MvcResult mvcResult1 = performGetResultsWithNotExistingId.andExpect(status().isOk()).andReturn();
+        String contentAsString = mvcResult1.getResponse().getContentAsString();
+        ResultAnnouncerResponseDto resultAnnouncerResponseDto = objectMapper.readValue(contentAsString, ResultAnnouncerResponseDto.class);
+        assertAll(
+                () -> assertThat(resultAnnouncerResponseDto.message()).isEqualTo("You win"),
+                () -> assertThat(resultAnnouncerResponseDto.responseDto().hash()).isEqualTo(ticketId),
+                () -> assertThat(resultAnnouncerResponseDto.responseDto().correctNumbers()).hasSize(5));
     }
 
 }

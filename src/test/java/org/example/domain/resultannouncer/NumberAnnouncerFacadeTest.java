@@ -32,7 +32,7 @@ class NumberAnnouncerFacadeTest {
                 .drawDate(drawDate)
                 .isWinner(false)
                 .build();
-        when(resultCheckerFacade.findByHash(resultDto.hash())).thenReturn(resultDto);
+        when(resultCheckerFacade.findByTicketId(resultDto.hash())).thenReturn(resultDto);
 //        when
         ResultAnnouncerResponseDto isWinnerResultAnnouncerDto = resultAnnouncerFacade.checkTicket("abc");
 //        then
@@ -58,7 +58,7 @@ class NumberAnnouncerFacadeTest {
                 .drawDate(drawDate)
                 .isWinner(true)
                 .build();
-        when(resultCheckerFacade.findByHash(resultDto.hash())).thenReturn(resultDto);
+        when(resultCheckerFacade.findByTicketId(resultDto.hash())).thenReturn(resultDto);
 //        when
         ResultAnnouncerResponseDto isWinnerResultAnnouncerDto = resultAnnouncerFacade.checkTicket("abc");
 //        then
@@ -85,7 +85,7 @@ class NumberAnnouncerFacadeTest {
                 .drawDate(drawDate)
                 .isWinner(true)
                 .build();
-        when(resultCheckerFacade.findByHash(resultDto.hash())).thenReturn(resultDto);
+        when(resultCheckerFacade.findByTicketId(resultDto.hash())).thenReturn(resultDto);
 //        when
         ResultAnnouncerResponseDto isWinnerResultAnnouncerDto = resultAnnouncerFacade.checkTicket("abc");
 //        then
@@ -106,7 +106,7 @@ class NumberAnnouncerFacadeTest {
         LocalDateTime drawDate = LocalDateTime.of(2026, 1, 24, 12, 0, 0);
         String hash = "abc";
         ResultAnnouncerFacade resultAnnouncerFacade = new ResultAnnouncerConfiguration().resultAnnouncerFacade(resultCheckerFacade, isWinnerResultRepository, Clock.systemUTC());
-        when(resultCheckerFacade.findByHash(hash)).thenReturn(null);
+        when(resultCheckerFacade.findByTicketId(hash)).thenReturn(null);
 //        when
         ResultAnnouncerResponseDto isWinnerResultAnnouncerDto = resultAnnouncerFacade.checkTicket(hash);
 //        then
@@ -126,7 +126,7 @@ class NumberAnnouncerFacadeTest {
                 .drawDate(drawDate)
                 .isWinner(true)
                 .build();
-        when(resultCheckerFacade.findByHash(hash)).thenReturn(resultDto);
+        when(resultCheckerFacade.findByTicketId(hash)).thenReturn(resultDto);
 
         ResultAnnouncerFacade resultAnnouncerFacade = new ResultAnnouncerConfiguration().resultAnnouncerFacade(resultCheckerFacade, isWinnerResultRepository, Clock.systemUTC());
         ResultAnnouncerResponseDto isWinnerResultAnnouncerDto1 = resultAnnouncerFacade.checkTicket(hash);
