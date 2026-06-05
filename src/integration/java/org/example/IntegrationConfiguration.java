@@ -1,4 +1,4 @@
-package org.example.feature;
+package org.example;
 
 import org.example.domain.AdjustableClock;
 import org.springframework.context.annotation.Bean;

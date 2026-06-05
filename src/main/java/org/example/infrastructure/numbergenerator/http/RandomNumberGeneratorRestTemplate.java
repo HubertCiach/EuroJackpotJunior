@@ -2,15 +2,13 @@ package org.example.infrastructure.numbergenerator.http;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.example.domain.numbergenerator.Dto.SixRandomNumbersDto;
+import org.example.domain.numbergenerator.Dto.FiveRandomNumbersDto;
 import org.example.domain.numbergenerator.RandomNumberGenerable;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.Collections;
@@ -32,7 +30,7 @@ public class RandomNumberGeneratorRestTemplate implements RandomNumberGenerable 
     private final int port;
 
     @Override
-    public SixRandomNumbersDto generateSixRandomNumbers(int count, int lowerBand, int upperBand) {
+    public FiveRandomNumbersDto generateFiveRandomNumbers(int count, int lowerBand, int upperBand) {
         log.info("Started fetching winning numbers using http client");
         HttpHeaders headers = new HttpHeaders();
         final HttpEntity<HttpHeaders> requestEntity = new HttpEntity<>(headers);
@@ -41,14 +39,14 @@ public class RandomNumberGeneratorRestTemplate implements RandomNumberGenerable 
             Set<Integer> fiveDistinctNumbers = getFiveRandomDistinctNumbers(response);
             if (fiveDistinctNumbers.size() != MAXIMAL_WINNING_NUMBERS) {
                 log.error("Set is less than: {} Have to request one more time", count);
-                return generateSixRandomNumbers(count, lowerBand, upperBand);
+                return generateFiveRandomNumbers(count, lowerBand, upperBand);
             }
-            return SixRandomNumbersDto.builder()
+            return FiveRandomNumbersDto.builder()
                     .numbers(fiveDistinctNumbers)
                     .build();
         } catch (ResourceAccessException e) {
             log.error("Error while fetching winning numbers using http client: " + e.getMessage());
-            return SixRandomNumbersDto.builder().build();
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -71,7 +69,7 @@ public class RandomNumberGeneratorRestTemplate implements RandomNumberGenerable 
         List<Integer> numbers = response.getBody();
         if (numbers == null) {
             log.error("Response Body was null returning empty collection");
-            return Collections.emptySet();
+            throw new ResponseStatusException(HttpStatus.NO_CONTENT);
         }
         log.info("Success Response Body Returned: " + response);
         Set<Integer> distinctNumbers = new HashSet<>(numbers);
