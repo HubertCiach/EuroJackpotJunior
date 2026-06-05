@@ -1,7 +1,7 @@
 package org.example.domain.numbergenerator;
 
 import lombok.AllArgsConstructor;
-import org.example.domain.numbergenerator.Dto.SixRandomNumbersDto;
+import org.example.domain.numbergenerator.Dto.FiveRandomNumbersDto;
 import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
 
@@ -18,7 +18,7 @@ public class NumberGeneratorFacade {
 
     public WinningNumbersDto generateWinningNumbers() {
         LocalDateTime nextDrawDate = numberReceiverFacade.retrieveNextDrawDate();
-        SixRandomNumbersDto winningNumbers = numberGenerator.generateSixRandomNumbers(properties.count(), properties.lowerBand(), properties.upperBand());
+        FiveRandomNumbersDto winningNumbers = numberGenerator.generateFiveRandomNumbers(properties.count(), properties.lowerBand(), properties.upperBand());
         winningsNumberValidator.validate(winningNumbers.numbers());
         WinningNumbers save = winningNumbersRepository.save(WinningNumbers.builder()
                 .drawDate(nextDrawDate)

@@ -1,3 +1,5 @@
 eurojackpot:
   number-generator:
     lotteryRunOccurrence: "*/5 * * * * *"
+  number-checker:
+    lotteryRunOccurrence: "*/7 * * * * *"

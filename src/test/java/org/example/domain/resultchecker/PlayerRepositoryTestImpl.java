@@ -15,6 +15,7 @@ import java.util.function.Function;
 public class PlayerRepositoryTestImpl implements PlayerRepository{
 
     private final Map<String, LotteryResult> playersList = new ConcurrentHashMap<>();
+
     @Override
     public List<LotteryResult> save(List<LotteryResult> players) {
         players.forEach(player -> playersList.put(player.hash(), player));
@@ -23,6 +24,11 @@ public class PlayerRepositoryTestImpl implements PlayerRepository{
 
     @Override
     public Optional<LotteryResult> findById(String hash) {
+        return Optional.ofNullable(playersList.get(hash));
+    }
+
+    @Override
+    public Optional<LotteryResult> findByHash(String hash) {
         return Optional.ofNullable(playersList.get(hash));
     }
 
@@ -135,4 +141,5 @@ public class PlayerRepositoryTestImpl implements PlayerRepository{
     public Page<LotteryResult> findAll(Pageable pageable) {
         return null;
     }
+
 }

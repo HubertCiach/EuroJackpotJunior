@@ -14,9 +14,8 @@ import org.springframework.web.client.RestTemplate;
 import java.time.Duration;
 
 @AllArgsConstructor
+@Configuration
 public class RandomGeneratorClientConfig {
-
-    private final RandomNumberGeneratorRestTemplateConfigurationProperties properties;
 
     @Bean
     public RestTemplateResponseErrorHandler restTemplateResponseErrorHandler() {
@@ -24,20 +23,20 @@ public class RandomGeneratorClientConfig {
     }
 
     @Bean
-    public RestTemplate restTemplate(long connectionTimeout,
-                                     long readTimeout,
+    public RestTemplate restTemplate(@Value("${eurojackpot.number-generator.http.client.config.connectionTimeout}") long connectionTimeout,
+                                     @Value("${eurojackpot.number-generator.http.client.config.readTimeout}") long readTimeout,
                                      RestTemplateResponseErrorHandler restTemplateResponseErrorHandler) {
         return new RestTemplateBuilder()
                 .errorHandler(restTemplateResponseErrorHandler)
-                .setConnectTimeout(Duration.ofMillis(properties.connectionTimeout()))
-                .setReadTimeout(Duration.ofMillis(properties.readTimeout()))
+                .setConnectTimeout(Duration.ofMillis(connectionTimeout))
+                .setReadTimeout(Duration.ofMillis(readTimeout))
                 .build();
     }
 
     @Bean
     public RandomNumberGenerable remoteNumberGeneratorClient(RestTemplate restTemplate,
-                                                             String uri,
-                                                             int port) {
-        return new RandomNumberGeneratorRestTemplate(restTemplate, properties.uri(), properties.port());
+                                                             @Value("${eurojackpot.number-generator.http.client.config.uri}") String uri,
+                                                             @Value("${eurojackpot.number-generator.http.client.config.port}") int port) {
+        return new RandomNumberGeneratorRestTemplate(restTemplate, uri, port);
     }
 }

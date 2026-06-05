@@ -8,7 +8,6 @@ import org.example.domain.resultchecker.ResultCheckerFacade;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.Optional;
 
 import static org.example.domain.resultannouncer.isWinnerMessage.*;
@@ -17,7 +16,6 @@ import static org.example.domain.resultannouncer.isWinnerMessage.*;
 public class ResultAnnouncerFacade {
     private final ResultCheckerFacade resultCheckerFacade;
     private final IsWinnerResultRepository isWinnerResultRepository;
-    public static final LocalTime RESULTS_ANNOUNCEMENT_TIME = LocalTime.of(12, 0).plusMinutes(5);
     private final Clock clock;
 
     public ResultAnnouncerResponseDto checkTicket(String hash) {
@@ -27,7 +25,7 @@ public class ResultAnnouncerFacade {
                 return new ResultAnnouncerResponseDto(Mapper.mapToIsWinnerResultDto(isWinnerResultCashed.get()), CHECKED.info);
             }
         }
-        ResultDto resultDto = resultCheckerFacade.findByHash(hash);
+        ResultDto resultDto = resultCheckerFacade.findByTicketId(hash);
         if (resultDto == null) {
             return new ResultAnnouncerResponseDto(null, HASH_DOES_NOT_EXIST.info);
         }
@@ -38,7 +36,7 @@ public class ResultAnnouncerFacade {
             return new ResultAnnouncerResponseDto(isWinnerResultDto, WAIT.info);
         }
 
-        if (resultCheckerFacade.findByHash(hash).isWinner()) {
+        if (resultCheckerFacade.findByTicketId(hash).isWinner()) {
             return new ResultAnnouncerResponseDto(isWinnerResultDto, WIN.info);
         }
         return new ResultAnnouncerResponseDto(isWinnerResultDto, LOSE.info);
@@ -65,7 +63,7 @@ public class ResultAnnouncerFacade {
                 .build();
     }
     private boolean isAfterResultAnnouncementTime(ResultDto resultDto) {
-        LocalDateTime announcementDateTime = LocalDateTime.of(resultDto.drawDate().toLocalDate(), RESULTS_ANNOUNCEMENT_TIME);
+        LocalDateTime announcementDateTime = resultDto.drawDate();
         return LocalDateTime.now(clock).isAfter(announcementDateTime);
     }
 }
