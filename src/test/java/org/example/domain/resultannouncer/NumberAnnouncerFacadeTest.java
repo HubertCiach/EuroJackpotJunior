@@ -76,7 +76,7 @@ class NumberAnnouncerFacadeTest {
     @Test
     public void it_should_return_response_with_wait_message_if_date_is_before_announcement_time() {
         LocalDateTime drawDate = LocalDateTime.of(2026, 1, 24, 12, 0, 0);
-        Clock clock = Clock.fixed(LocalDateTime.of(2026, 1, 24, 12, 1, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        Clock clock = Clock.fixed(LocalDateTime.of(2026, 1, 24, 11, 0, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         ResultAnnouncerFacade resultAnnouncerFacade = new ResultAnnouncerConfiguration().resultAnnouncerFacade(resultCheckerFacade, isWinnerResultRepository, clock);
         ResultDto resultDto = ResultDto.builder()
                 .hash("abc")
@@ -87,7 +87,7 @@ class NumberAnnouncerFacadeTest {
                 .build();
         when(resultCheckerFacade.findByTicketId(resultDto.hash())).thenReturn(resultDto);
 //        when
-        ResultAnnouncerResponseDto isWinnerResultAnnouncerDto = resultAnnouncerFacade.checkTicket("abc");
+        ResultAnnouncerResponseDto isWinnerResultAnnouncerDto = resultAnnouncerFacade.checkTicket(resultDto.hash());
 //        then
         ResponseDto isWinnerResultDto = ResponseDto.builder()
                 .hash("abc")

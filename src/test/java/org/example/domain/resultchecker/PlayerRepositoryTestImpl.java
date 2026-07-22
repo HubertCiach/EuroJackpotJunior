@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.stream.StreamSupport;
 
 public class PlayerRepositoryTestImpl implements PlayerRepository{
 
@@ -89,7 +90,10 @@ public class PlayerRepositoryTestImpl implements PlayerRepository{
 
     @Override
     public <S extends LotteryResult> List<S> saveAll(Iterable<S> entities) {
-        return List.of();
+        List<S> saved = StreamSupport.stream(entities.spliterator(), false)
+                .peek(entity -> playersList.put(entity.hash(), entity))
+                .toList();
+        return saved;
     }
 
     @Override
