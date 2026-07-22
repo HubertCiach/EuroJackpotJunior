@@ -21,3 +21,9 @@ eurojackpot:
           readTimeout: 5000
   number-checker:
     lotteryRunOccurrence: "0 55 11 * * 6"
+
+auth:
+  jwt:
+    expirationDays: 30
+    secret: ${JWT_SECRET}
+    issuer: HC

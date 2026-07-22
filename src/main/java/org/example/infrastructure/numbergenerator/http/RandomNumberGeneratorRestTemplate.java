@@ -47,6 +47,9 @@ public class RandomNumberGeneratorRestTemplate implements RandomNumberGenerable 
         } catch (ResourceAccessException e) {
             log.error("Error while fetching winning numbers using http client: " + e.getMessage());
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (IllegalArgumentException e) {
+            log.error("Error while fetching winning numbers using http client:" + e.getMessage());
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 

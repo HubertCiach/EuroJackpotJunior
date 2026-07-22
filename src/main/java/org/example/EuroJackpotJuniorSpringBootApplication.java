@@ -8,7 +8,7 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
-@EnableConfigurationProperties({NumberGeneratorFacadeConfigurationProperties.class, RandomNumberGeneratorRestTemplateConfigurationProperties.class})
+@EnableConfigurationProperties({NumberGeneratorFacadeConfigurationProperties.class})
 @EnableScheduling
 @EnableMongoRepositories
 public class EuroJackpotJuniorSpringBootApplication {
@@ -16,7 +16,4 @@ public class EuroJackpotJuniorSpringBootApplication {
     public static void main(String[] args) {
         SpringApplication.run(EuroJackpotJuniorSpringBootApplication.class, args);
     }
-
-
-
 }

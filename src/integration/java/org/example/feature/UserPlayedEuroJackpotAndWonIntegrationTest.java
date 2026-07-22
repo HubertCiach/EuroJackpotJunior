@@ -23,6 +23,8 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.time.Duration;
 import java.time.LocalDateTime;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -47,7 +49,10 @@ public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationT
 
         //    step 1: external service returns 5 random numbers (1,2,3,4,5)
 //        given
-        wireMockServer.stubFor(WireMock.get("/api/v1.0/random?min=16max=996count=5")
+        wireMockServer.stubFor(WireMock.get(urlPathEqualTo("/api/v1.0/random"))
+                        .withQueryParam("min", equalTo("1"))
+                        .withQueryParam("max", equalTo("50"))
+                        .withQueryParam("count", equalTo("5"))
                         .willReturn(WireMock.aResponse()
                                 .withStatus(HttpStatus.OK.value())
                                 .withHeader("Content-Type", "application/json")
@@ -55,7 +60,7 @@ public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationT
                                         [1, 2, 3, 4, 5]
                                         """.trim()
                                 )));
-        //    step 2: system fetched winning numbers for draw date: 19.11.2022 12:00
+        //    step 2: system generated winning numbers for draw date: 19.11.2022 12:00
         LocalDateTime drawDate = LocalDateTime.of(2022, 11, 19, 12, 0, 0);
         await()
                 .atMost(Duration.ofSeconds(20))
