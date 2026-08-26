@@ -3,3 +3,9 @@ eurojackpot:
     lotteryRunOccurrence: "*/5 * * * * *"
   number-checker:
     lotteryRunOccurrence: "*/7 * * * * *"
+
+spring:
+  cache:
+    type: none
+    redis:
+      time-to-live: PT1S

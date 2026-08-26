@@ -1,6 +1,7 @@
 package org.example.domain.resultchecker;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
 import org.example.domain.numbergenerator.NumberGeneratorFacade;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Set;
 
 @AllArgsConstructor
+@Log4j2
 public class ResultCheckerFacade    {
 
     NumberGeneratorFacade numberGeneratorFacade;
@@ -28,9 +30,13 @@ public class ResultCheckerFacade    {
                     .build();
         }
         List<TicketDto> ticketDtos = numberReceiverFacade.retrieveAllTicketsByNextDrawDate();
+        log.info("Tickets from receiver: {}", ticketDtos.size());
         List<Ticket> tickets = Mapper.mapFromTicketDtoToTicket(ticketDtos);
+        log.info("Mapped tickets: {}", tickets.size());
         List<LotteryResult> players = winnerRetriever.retrieveAllWinners(tickets, winningNumbers);
+        log.info("Generated players: {}", players.size());
         playerRepository.saveAll(players);
+        log.info("Saved players");
         return PlayersDto.builder()
                 .results(Mapper.mapFromPlayersToResultsDto(players))
                 .message("success")
@@ -38,7 +44,7 @@ public class ResultCheckerFacade    {
     }
 
     public ResultDto findByTicketId(String ticketId) {
-        LotteryResult player = playerRepository.findById(ticketId)
+        LotteryResult player = playerRepository.findByHash(ticketId)
                 .orElseThrow(() -> new PlayerResultNotFoundException("Not found for id: " + ticketId));
         return ResultDto.builder()
                 .hash(player.hash())
