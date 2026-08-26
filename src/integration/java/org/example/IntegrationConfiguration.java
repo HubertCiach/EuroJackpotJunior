@@ -16,7 +16,7 @@ public class IntegrationConfiguration {
     @Bean
     @Primary
     @Profile("integration")
-    AdjustableClock clock() {
+    AdjustableClock adjustableClock() {
         return AdjustableClock.ofLocalDateAndLocalTime(LocalDate.of(2022, 11, 16), LocalTime.of(10, 0), ZoneId.of("UTC"));
     }
 }

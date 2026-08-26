@@ -35,7 +35,7 @@ public class NumberReceiverFacade {
         LocalDateTime drawDate = drawDateGenerator.getNextDrawDate();
         String hash = hashGenerator.getHash();
 
-        TicketDto generetedTicket = TicketDto
+        TicketDto generatedTicket = TicketDto
                 .builder()
                 .hash(hash)
                 .numbersFromUser(numbersFromUser)
@@ -44,14 +44,14 @@ public class NumberReceiverFacade {
 
         Ticket savedTicket = Ticket
                 .builder()
-                .hash(generetedTicket.hash())
-                .drawDate(generetedTicket.drawDate())
-                .numbersFromUser(generetedTicket.numbersFromUser())
+                .hash(generatedTicket.hash())
+                .drawDate(generatedTicket.drawDate())
+                .numbersFromUser(generatedTicket.numbersFromUser())
                 .build();
 
 
         ticketRepository.save(savedTicket);
-        return new NumberReceiverResponseDto(INPUT_SUCCESS.info, generetedTicket);
+        return new NumberReceiverResponseDto(INPUT_SUCCESS.info, generatedTicket);
     }
 
     public List<TicketDto> retrieveAllTicketsByNextDrawDate(LocalDateTime date) {

@@ -17,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -32,7 +34,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-
+@ActiveProfiles("integration")
 public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationTest {
 
     @Autowired
@@ -45,6 +47,7 @@ public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationT
     private AdjustableClock clock;
 
     @Test
+    @WithMockUser
     public void should_user_win_and_system_should_generate_winners() throws Exception {
 
         //    step 1: external service returns 5 random numbers (1,2,3,4,5)
@@ -136,7 +139,7 @@ public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationT
 
         ResultActions performGetResultsWithExistingId = mockMvc.perform(get("/results/" + ticketId));
 
-        MvcResult mvcResult1 = performGetResultsWithNotExistingId.andExpect(status().isOk()).andReturn();
+        MvcResult mvcResult1 = performGetResultsWithExistingId.andExpect(status().isOk()).andReturn();
         String contentAsString = mvcResult1.getResponse().getContentAsString();
         ResultAnnouncerResponseDto resultAnnouncerResponseDto = objectMapper.readValue(contentAsString, ResultAnnouncerResponseDto.class);
         assertAll(
