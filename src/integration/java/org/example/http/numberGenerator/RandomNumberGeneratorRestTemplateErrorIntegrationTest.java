@@ -3,15 +3,12 @@ package org.example.http.numberGenerator;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.http.Fault;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
-import org.example.domain.numbergenerator.Dto.FiveRandomNumbersDto;
 import org.example.domain.numbergenerator.RandomNumberGenerable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
@@ -44,7 +41,7 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
                 .willReturn(aResponse()
                         .withFault(Fault.CONNECTION_RESET_BY_PEER)));
 
-        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generateFiveRandomNumbers(5, 1, 50));
+        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generate());
 
         assertThat(throwable).isInstanceOf(ResponseStatusException.class);
         assertThat(throwable.getMessage()).isEqualTo("500 INTERNAL_SERVER_ERROR");
@@ -62,7 +59,7 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
                         .withHeader(CONTENT_TYPE_HEADER_KEY, APPLICATION_JSON_CONTENT_TYPE_VALUE)
                         .withFault(Fault.EMPTY_RESPONSE)));
 
-        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generateFiveRandomNumbers(5, 1, 50));
+        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generate());
 
         assertThat(throwable).isInstanceOf(ResponseStatusException.class);
         assertThat(throwable.getMessage()).isEqualTo("500 INTERNAL_SERVER_ERROR");
@@ -82,7 +79,7 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
                                 [1,2,3,4,5,6,7,8,9,10]
                                 """.trim())));
 
-        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generateFiveRandomNumbers(5, 1, 50));;
+        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generate());;
 
         assertThat(throwable).isInstanceOf(ResponseStatusException.class);
         assertThat(throwable.getMessage()).isEqualTo("204 NO_CONTENT");
@@ -101,7 +98,7 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
                         .withHeader(CONTENT_TYPE_HEADER_KEY, APPLICATION_JSON_CONTENT_TYPE_VALUE)
                         .withFault(Fault.MALFORMED_RESPONSE_CHUNK)));
         // when
-        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generateFiveRandomNumbers(5, 1, 50));
+        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generate());
 
         // then
         assertThat(throwable).isInstanceOf(ResponseStatusException.class);
@@ -122,7 +119,7 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
                         .withFault(Fault.RANDOM_DATA_THEN_CLOSE)));
 
         // when
-        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generateFiveRandomNumbers(5, 1, 50));
+        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generate());
 
         // then
         assertThat(throwable).isInstanceOf(ResponseStatusException.class);
@@ -147,7 +144,7 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
                         .withFixedDelay(5000)));
 
         // when
-        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generateFiveRandomNumbers(5, 1, 50));
+        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generate());
 
         // then
         assertThat(throwable).isInstanceOf(ResponseStatusException.class);
@@ -168,7 +165,7 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
         );
 
         // when
-        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generateFiveRandomNumbers(5, 1, 50));
+        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generate());
 
         // then
         assertThat(throwable).isInstanceOf(ResponseStatusException.class);
@@ -188,14 +185,10 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
         );
 
         // when
-        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generateFiveRandomNumbers(5, 1, 50));
+        Throwable throwable = catchThrowable(() -> randomNumberGenerable.generate());
 
         // then
         assertThat(throwable).isInstanceOf(ResponseStatusException.class);
         assertThat(throwable.getMessage()).isEqualTo("401 UNAUTHORIZED");
     }
-
-
-
-
 }

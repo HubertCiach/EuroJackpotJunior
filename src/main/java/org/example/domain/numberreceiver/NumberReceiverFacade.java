@@ -3,9 +3,11 @@ package org.example.domain.numberreceiver;
 import lombok.AllArgsConstructor;
 import org.example.domain.numberreceiver.dto.NumberReceiverResponseDto;
 import org.example.domain.numberreceiver.dto.TicketDto;
+import org.example.infrastructure.numberreceiver.controller.InputNumbersRequestDto;
 
 import java.time.LocalDateTime;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -13,7 +15,7 @@ import java.util.stream.Collectors;
 import static org.example.domain.numberreceiver.ValidationResult.INPUT_SUCCESS;
 
 /*
-* Klient podaje 5 liczb z 50 i 2 z 12
+* Klient podaje 5 liczb z 50 i 2 z 10
 * Nie mogą się powtarzać
 * klient dostaje informację o dacie losowania
 * klient dostaje numer id swoje kuponu
@@ -26,68 +28,46 @@ public class NumberReceiverFacade {
     private final HashGenerable hashGenerator;
     private final TicketRepository ticketRepository;
 
-    public NumberReceiverResponseDto inputNumbers(Set<Integer> numbersFromUser) {
+    public NumberReceiverResponseDto inputNumbers(PlayerNumbers numbersFromUser) {
        List<ValidationResult> validationResultList = validator.validate(numbersFromUser);
         if (!validationResultList.isEmpty()) {
-            String resultMessage = validator.createResultMessage();
-            return new NumberReceiverResponseDto(resultMessage, null);
+            return new NumberReceiverResponseDto(validator.createResultMessage(validationResultList), null);
         }
         LocalDateTime drawDate = drawDateGenerator.getNextDrawDate();
         String hash = hashGenerator.getHash();
 
-        TicketDto generetedTicket = TicketDto
+        TicketDto generatedTicket = TicketDto
                 .builder()
                 .hash(hash)
-                .numbersFromUser(numbersFromUser)
+                .mainNumbers(new HashSet<>(numbersFromUser.mainNumbers()))
+                .euroNumbers(new HashSet<>(numbersFromUser.euroNumbers()))
                 .drawDate(drawDate)
                 .build();
 
-        Ticket savedTicket = Ticket
-                .builder()
-                .hash(generetedTicket.hash())
-                .drawDate(generetedTicket.drawDate())
-                .numbersFromUser(generetedTicket.numbersFromUser())
-                .build();
-
+        Ticket savedTicket = TicketMapper.mapFromTicketDto(generatedTicket);
 
         ticketRepository.save(savedTicket);
-        return new NumberReceiverResponseDto(INPUT_SUCCESS.info, generetedTicket);
+        return new NumberReceiverResponseDto(INPUT_SUCCESS.info, generatedTicket);
     }
 
-    public List<TicketDto> retrieveAllTicketsByNextDrawDate(LocalDateTime date) {
-        LocalDateTime drawDate = drawDateGenerator.getNextDrawDate();
-        if (date.isAfter(drawDate)) {
-            return Collections.emptyList();
-        }
+    public List<TicketDto> retrieveAllTicketsByNextDrawDate() {
+        LocalDateTime nextDrawDate = drawDateGenerator.getNextDrawDate();
+        return retrieveAllTicketsByDrawDate(nextDrawDate);
+    }
+
+    public List<TicketDto> retrieveAllTicketsByDrawDate(LocalDateTime drawDate) {
         return ticketRepository.findAllTicketsByDrawDate(drawDate)
                 .stream()
-                .filter(ticket -> ticket.drawDate().isEqual(drawDate))
-                .map(ticket -> TicketDto
-                        .builder()
-                        .hash(ticket.hash())
-                        .drawDate(ticket.drawDate())
-                        .numbersFromUser(ticket.numbersFromUser())
-                        .build())
-                .collect(Collectors.toList());
+                .map(TicketMapper::mapFromTicket)
+                .toList();
     }
 
     public LocalDateTime retrieveNextDrawDate() {
         return drawDateGenerator.getNextDrawDate();
     }
 
-    public List<TicketDto> retrieveAllTicketsByNextDrawDate() {
-        LocalDateTime nextDrawDate = drawDateGenerator.getNextDrawDate();
-        return retrieveAllTicketsByNextDrawDate(nextDrawDate);
-    }
-
     public TicketDto findByHash(String hash) {
-        Ticket ticket = ticketRepository.findByHash(hash);
-        return TicketDto
-                .builder()
-                .hash(ticket.hash())
-                .numbersFromUser(ticket.numbersFromUser())
-                .drawDate(ticket.drawDate())
-                .build();
+        return TicketMapper.mapFromTicket(ticketRepository.findByHash(hash));
     }
 
 }

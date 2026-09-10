@@ -8,17 +8,12 @@ import org.springframework.context.annotation.Configuration;
 public class NumberGeneratorConfiguration {
 
     @Bean
-    NumberGeneratorFacade numberGeneratorFacade(WinningNumbersRepository winningNumbersRepository, NumberReceiverFacade numberReceiverFacade, RandomNumberGenerable randomNumberGenerable, NumberGeneratorFacadeConfigurationProperties properties) {
+    NumberGeneratorFacade numberGeneratorFacade(WinningNumbersRepository winningNumbersRepository, NumberReceiverFacade numberReceiverFacade, RandomNumberGenerable randomNumberGenerable) {
         WinningsNumberValidator winningsNumberValidator = new WinningsNumberValidator();
-        return new NumberGeneratorFacade(numberReceiverFacade, randomNumberGenerable, winningNumbersRepository, winningsNumberValidator, properties);
+        return new NumberGeneratorFacade(numberReceiverFacade, randomNumberGenerable, winningNumbersRepository, winningsNumberValidator);
     }
 
     NumberGeneratorFacade createForTest(NumberReceiverFacade numberReceiverFacade, RandomNumberGenerable randomNumberGenerator, WinningNumbersRepository winningNumbersRepository) {
-        NumberGeneratorFacadeConfigurationProperties properties = NumberGeneratorFacadeConfigurationProperties.builder()
-                .upperBand(50)
-                .lowerBand(1)
-                .count(5)
-                .build();
-        return numberGeneratorFacade(winningNumbersRepository, numberReceiverFacade, randomNumberGenerator, properties);
+        return numberGeneratorFacade(winningNumbersRepository, numberReceiverFacade, randomNumberGenerator);
     }
 }

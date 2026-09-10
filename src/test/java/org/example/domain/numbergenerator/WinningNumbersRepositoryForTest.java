@@ -23,8 +23,8 @@ public class WinningNumbersRepositoryForTest implements WinningNumbersRepository
     }
 
 //    @Override
-//    public void save(WinningNumbers winningNumbers) {
-//        winningNumbersList.put(winningNumbers.drawDate(), winningNumbers);
+//    public void save(WinningNumbers euroNumbers) {
+//        winningNumbersList.put(euroNumbers.drawDate(), euroNumbers);
 //    }
 
     @Override

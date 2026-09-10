@@ -1,12 +1,9 @@
 package org.example.feature;
 
-import com.github.dockerjava.zerodep.shaded.org.apache.hc.client5.http.impl.Wire;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import org.example.BaseIntegrationTest;
 import org.example.domain.AdjustableClock;
-import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
 import org.example.domain.numbergenerator.NumberGeneratorFacade;
-import org.example.domain.numbergenerator.RandomNumberGenerable;
 import org.example.domain.numbergenerator.WinningNumbersNotFoundException;
 import org.example.domain.numberreceiver.dto.NumberReceiverResponseDto;
 import org.example.domain.resultannouncer.Dto.ResultAnnouncerResponseDto;
@@ -67,7 +64,7 @@ public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationT
                 .pollInterval(Duration.ofSeconds(1))
                 .until(() -> {
                     try {
-                        return !numberGeneratorFacade.retrieveWinningNumbersByDrawDate(drawDate).winningNumbers().isEmpty();
+                        return !numberGeneratorFacade.retrieveWinningNumbersByDrawDate(drawDate).mainNumbers().isEmpty();
                     } catch (WinningNumbersNotFoundException e) {
                         return false;
                     }

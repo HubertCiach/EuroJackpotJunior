@@ -1,6 +1,5 @@
 package org.example;
 
-import org.example.domain.numbergenerator.NumberGeneratorFacadeConfigurationProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -8,7 +7,6 @@ import org.springframework.data.mongodb.repository.config.EnableMongoRepositorie
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication
-@EnableConfigurationProperties({NumberGeneratorFacadeConfigurationProperties.class})
 @EnableScheduling
 @EnableMongoRepositories
 public class EuroJackpotJuniorSpringBootApplication {

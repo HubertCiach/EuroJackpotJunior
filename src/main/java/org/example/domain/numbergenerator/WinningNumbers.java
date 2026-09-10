@@ -12,6 +12,7 @@ import java.util.Set;
 public record WinningNumbers(
         @Id
         String id,
-        Set<Integer> winningNumbers,
+        Set<Integer> mainNumbers,
+        Set<Integer> euroNumbers,
         LocalDateTime drawDate) {
 }

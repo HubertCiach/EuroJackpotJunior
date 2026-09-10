@@ -1,7 +1,7 @@
 package org.example.domain.resultchecker;
 
 import lombok.AllArgsConstructor;
-import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
+import org.example.domain.numbergenerator.dto.WinningNumbersDto;
 import org.example.domain.numbergenerator.NumberGeneratorFacade;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
 import org.example.domain.numberreceiver.dto.TicketDto;
@@ -21,7 +21,7 @@ public class ResultCheckerFacade    {
 
     public PlayersDto generateResults() {
         WinningNumbersDto winningNumbersDto = numberGeneratorFacade.generateWinningNumbers();
-        Set<Integer> winningNumbers = winningNumbersDto.winningNumbers();
+        Set<Integer> winningNumbers = winningNumbersDto.mainNumbers();
         if (winningNumbers == null || winningNumbers.isEmpty()) {
             return PlayersDto.builder()
                     .message("failed")

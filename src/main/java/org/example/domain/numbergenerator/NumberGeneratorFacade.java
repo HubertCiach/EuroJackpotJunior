@@ -1,8 +1,8 @@
 package org.example.domain.numbergenerator;
 
 import lombok.AllArgsConstructor;
-import org.example.domain.numbergenerator.Dto.FiveRandomNumbersDto;
-import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
+import org.example.domain.numbergenerator.dto.GeneratedNumbers;
+import org.example.domain.numbergenerator.dto.WinningNumbersDto;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
 
 import java.time.LocalDateTime;
@@ -14,19 +14,20 @@ public class NumberGeneratorFacade {
     private final RandomNumberGenerable numberGenerator;
     private final WinningNumbersRepository winningNumbersRepository;
     private final WinningsNumberValidator winningsNumberValidator;
-    private final NumberGeneratorFacadeConfigurationProperties properties;
 
     public WinningNumbersDto generateWinningNumbers() {
         LocalDateTime nextDrawDate = numberReceiverFacade.retrieveNextDrawDate();
-        FiveRandomNumbersDto winningNumbers = numberGenerator.generateFiveRandomNumbers(properties.count(), properties.lowerBand(), properties.upperBand());
-        winningsNumberValidator.validate(winningNumbers.numbers());
+        GeneratedNumbers generatedNumbers = numberGenerator.generate();
+        winningsNumberValidator.validate(generatedNumbers);
         WinningNumbers save = winningNumbersRepository.save(WinningNumbers.builder()
                 .drawDate(nextDrawDate)
-                .winningNumbers(winningNumbers.numbers())
+                .mainNumbers(generatedNumbers.mainNumbers())
+                .euroNumbers(generatedNumbers.euroNumbers())
                 .build());
         return WinningNumbersDto.builder()
                 .drawDate(save.drawDate())
-                .winningNumbers(save.winningNumbers())
+                .mainNumbers(save.mainNumbers())
+                .euroNumbers(save.euroNumbers())
                 .build();
     }
     public WinningNumbersDto retrieveWinningNumbersByDrawDate(LocalDateTime date) {
@@ -34,7 +35,8 @@ public class NumberGeneratorFacade {
                 .orElseThrow(() -> new WinningNumbersNotFoundException("numbers not found"));
         return WinningNumbersDto.builder()
                 .drawDate(date)
-                .winningNumbers(winningNumbers.winningNumbers())
+                .mainNumbers(winningNumbers.mainNumbers())
+                .euroNumbers(winningNumbers.euroNumbers())
                 .build();
     }
 

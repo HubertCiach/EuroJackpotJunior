@@ -1,20 +1,38 @@
 package org.example.domain.numbergenerator;
 
+import org.example.domain.numbergenerator.dto.GeneratedNumbers;
+
 import java.util.Set;
 
 public class WinningsNumberValidator {
-    private static final int LOWER_BOUND = 0;
-    private static final int UPPER_BOUND = 50;
+    private static final int MAIN_NUMBERS_MIN = 1;
+    private static final int MAIN_NUMBERS_MAX = 50;
+    private static final int EURO_NUMBERS_MIN = 1;
+    private static final int EURO_NUMBERS_MAX = 10;
 
-    public void validate(Set<Integer> winningNumbers) {
-        if (!areNumbersInRange(winningNumbers)) {
-            throw new IllegalStateException("Number out of range!");
+    public void validate(GeneratedNumbers generatedNumbers) {
+
+        validateMainNumbers(generatedNumbers.mainNumbers());
+        validateEuroNumbers(generatedNumbers.euroNumbers());
+    }
+
+    private void validateMainNumbers(Set<Integer> numbers) {
+        if (numbers.size() != 5) {
+            throw new IllegalStateException("There must be exactly 5 main numbers");
+        }
+
+        if (numbers.stream().anyMatch(number -> number < 1 || number > 50)) {
+            throw new IllegalStateException("Main number out of range!");
         }
     }
 
-    private boolean areNumbersInRange(Set<Integer> winningNumbers) {
-        return winningNumbers.stream()
-                .allMatch(number -> number > LOWER_BOUND && number <= UPPER_BOUND);
-    }
+    private void validateEuroNumbers(Set<Integer> numbers) {
+        if (numbers.size() != 2) {
+            throw new IllegalStateException("There must be exactly 2 euro numbers");
+        }
 
+        if (numbers.stream().anyMatch(number -> number < 1 || number > 10)) {
+            throw new IllegalStateException("Euro number out of range!");
+        }
+    }
 }

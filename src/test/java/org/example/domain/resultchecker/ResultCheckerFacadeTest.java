@@ -1,6 +1,6 @@
 package org.example.domain.resultchecker;
 
-import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
+import org.example.domain.numbergenerator.dto.WinningNumbersDto;
 import org.example.domain.numbergenerator.NumberGeneratorFacade;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
 import org.example.domain.numberreceiver.dto.TicketDto;
@@ -28,7 +28,7 @@ class ResultCheckerFacadeTest {
         LocalDateTime nextDrawDate = LocalDateTime.of(2026, 1, 17, 12, 0, 0);
         ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
         when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
-                        .winningNumbers(Set.of(1, 2, 3, 4, 5))
+                        .euroNumbers(Set.of(1, 2, 3, 4, 5))
                 .build());
         when(numberReceiverFacade.retrieveAllTicketsByNextDrawDate()).thenReturn(List.of(TicketDto.builder()
                         .hash("1")
@@ -80,7 +80,7 @@ class ResultCheckerFacadeTest {
     public void it_should_generate_fail_message_when_winningNumbers_equal_null() {
 //        given
         when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
-                        .winningNumbers(null)
+                        .euroNumbers(null)
                 .build());
         ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
 //        when
@@ -94,7 +94,7 @@ class ResultCheckerFacadeTest {
     public void it_should_generate_fail_message_when_winningNumbers_is_empty() {
         //        given
         when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
-                .winningNumbers(Set.of())
+                .euroNumbers(Set.of())
                 .build());
         ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
 //        when
@@ -109,7 +109,7 @@ class ResultCheckerFacadeTest {
         LocalDateTime nextDrawDate = LocalDateTime.of(2026, 1, 17, 12, 0, 0);
         ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
         when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
-                .winningNumbers(Set.of(1, 2, 3, 4, 5))
+                .euroNumbers(Set.of(1, 2, 3, 4, 5))
                 .build());
         String hash = "hash";
         when(numberReceiverFacade.retrieveAllTicketsByNextDrawDate()).thenReturn(List.of(TicketDto.builder()
