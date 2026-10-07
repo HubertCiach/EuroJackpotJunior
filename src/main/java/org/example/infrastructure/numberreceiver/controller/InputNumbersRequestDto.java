@@ -10,11 +10,11 @@ public record InputNumbersRequestDto(
 
         @NotNull(message = "{mainNumbers.not.null}")
         @NotEmpty(message = "{mainNumbers.not.empty}")
-        List<Integer> mainNumbers,
+        List<@NotNull Integer> mainNumbers,
 
         @NotNull(message = "{euroNumbers.not.null}")
         @NotEmpty(message = "{euroNumbers.not.empty}")
-        List<Integer> euroNumbers
+        List<@NotNull Integer> euroNumbers
         )
 
 

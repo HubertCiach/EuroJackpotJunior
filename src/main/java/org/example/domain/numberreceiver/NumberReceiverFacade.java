@@ -3,14 +3,9 @@ package org.example.domain.numberreceiver;
 import lombok.AllArgsConstructor;
 import org.example.domain.numberreceiver.dto.NumberReceiverResponseDto;
 import org.example.domain.numberreceiver.dto.TicketDto;
-import org.example.infrastructure.numberreceiver.controller.InputNumbersRequestDto;
-
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 import static org.example.domain.numberreceiver.ValidationResult.INPUT_SUCCESS;
 
@@ -67,7 +62,9 @@ public class NumberReceiverFacade {
     }
 
     public TicketDto findByHash(String hash) {
-        return TicketMapper.mapFromTicket(ticketRepository.findByHash(hash));
+        return ticketRepository.findByHash(hash)
+                .map(TicketMapper::mapFromTicket)
+                .orElseThrow();
     }
 
 }

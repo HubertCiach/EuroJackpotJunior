@@ -1,13 +1,13 @@
 package org.example.domain.numberreceiver;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 
 import java.util.List;
-import java.util.Set;
 
 @Builder
 public record PlayerNumbers(
-        List<Integer> mainNumbers,
-        List<Integer> euroNumbers
+        List<@NotNull Integer> mainNumbers,
+        List<@NotNull Integer> euroNumbers
 ) {
 }

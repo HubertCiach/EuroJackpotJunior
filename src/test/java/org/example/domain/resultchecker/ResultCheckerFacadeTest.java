@@ -1,134 +1,211 @@
 package org.example.domain.resultchecker;
 
-import org.example.domain.numbergenerator.dto.WinningNumbersDto;
 import org.example.domain.numbergenerator.NumberGeneratorFacade;
+import org.example.domain.numbergenerator.dto.WinningNumbersDto;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
 import org.example.domain.numberreceiver.dto.TicketDto;
 import org.example.domain.resultchecker.Dto.PlayersDto;
 import org.example.domain.resultchecker.Dto.ResultDto;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.*;
 
 class ResultCheckerFacadeTest {
 
-    private final NumberGeneratorFacade numberGeneratorFacade = mock(NumberGeneratorFacade.class);
-    private final NumberReceiverFacade numberReceiverFacade = mock(NumberReceiverFacade.class);
-    private final PlayerRepository playerRepository = new PlayerRepositoryTestImpl();
+    private NumberGeneratorFacade numberGeneratorFacade;
+    private NumberReceiverFacade numberReceiverFacade;
+    private PlayerRepository playerRepository;
+    private ResultCheckerFacade resultCheckerFacade;
 
-    @Test
-    public void it_should_generate_all_players_with_correct_message() {
-//        given
-        LocalDateTime nextDrawDate = LocalDateTime.of(2026, 1, 17, 12, 0, 0);
-        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
-        when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
-                        .euroNumbers(Set.of(1, 2, 3, 4, 5))
-                .build());
-        when(numberReceiverFacade.retrieveAllTicketsByNextDrawDate()).thenReturn(List.of(TicketDto.builder()
-                        .hash("1")
-                        .drawDate(nextDrawDate)
-                        .numbersFromUser(Set.of(1, 2, 3, 4, 5))
-                        .build(),
-                TicketDto.builder()
-                        .hash("2")
-                        .drawDate(nextDrawDate)
-                        .numbersFromUser(Set.of(1, 2, 3, 4, 6))
-                        .build(),
-                TicketDto.builder()
-                        .hash("3")
-                        .drawDate(nextDrawDate)
-                        .numbersFromUser(Set.of(1, 2, 3, 4, 7))
-                        .build())
+    @BeforeEach
+    void setUp() {
+
+        numberGeneratorFacade = mock(NumberGeneratorFacade.class);
+        numberReceiverFacade = mock(NumberReceiverFacade.class);
+        playerRepository = mock(PlayerRepository.class);
+        resultCheckerFacade = new ResultCheckerFacade(
+                numberGeneratorFacade,
+                numberReceiverFacade,
+                new WinnerRetriever(),
+                playerRepository
         );
-//        when
-        PlayersDto playersDto = resultCheckerFacade.generateResults();
-        List<ResultDto> results = playersDto.results();
-        ResultDto resultDto = ResultDto.builder()
-                .hash("1")
-                .numbers(Set.of(1, 2, 3, 4, 5))
-                .correctNumbers(Set.of(1, 2, 3, 4, 5))
-                .drawDate(nextDrawDate)
-                .isWinner(true)
-                .build();
-        ResultDto resultDto1 = ResultDto.builder()
-                .hash("2")
-                .numbers(Set.of(1, 2, 3, 4, 6))
-                .correctNumbers(Set.of(1, 2, 3, 4))
-                .drawDate(nextDrawDate)
-                .isWinner(true)
-                .build();
-        ResultDto resultDto2 = ResultDto.builder()
-                .hash("3")
-                .numbers(Set.of(1, 2, 3, 4, 7))
-                .correctNumbers(Set.of(1, 2, 3, 4))
-                .drawDate(nextDrawDate)
-                .isWinner(true)
-                .build();
-//         then
-        assertThat(results).contains(resultDto, resultDto1, resultDto2);
-        String message = playersDto.message();
-        assertThat(message).isEqualTo("success");
     }
 
     @Test
-    public void it_should_generate_fail_message_when_winningNumbers_equal_null() {
-//        given
-        when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
-                        .euroNumbers(null)
-                .build());
-        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
-//        when
-        PlayersDto playersDto = resultCheckerFacade.generateResults();
-//        then
-        String message = playersDto.message();
-        assertThat(message).isEqualTo("failed");
+    void should_generate_results_for_all_tickets() {
+
+        LocalDateTime drawDate = LocalDateTime.of(2026, 1, 17, 12, 0);
+
+        when(numberGeneratorFacade.generateWinningNumbers())
+                .thenReturn(
+                        WinningNumbersDto.builder()
+                                .mainNumbers(Set.of(1, 2, 3, 4, 5))
+                                .euroNumbers(Set.of(1, 2))
+                                .drawDate(drawDate)
+                                .build()
+                );
+
+        when(numberReceiverFacade.retrieveAllTicketsByNextDrawDate())
+                .thenReturn(
+                        List.of(
+                                TicketDto.builder()
+                                        .hash("first")
+                                        .drawDate(drawDate)
+                                        .mainNumbers(Set.of(1, 2, 3, 4, 5))
+                                        .euroNumbers(Set.of(1, 2))
+                                        .build(),
+                                TicketDto.builder()
+                                        .hash("second")
+                                        .drawDate(drawDate)
+                                        .mainNumbers(Set.of(1, 2, 10, 11, 12))
+                                        .euroNumbers(Set.of(8, 9))
+                                        .build()
+                        )
+                );
+
+        PlayersDto results = resultCheckerFacade.generateResults();
+
+        assertThat(results.message()).isEqualTo("success");
+        assertThat(results.results()).hasSize(2);
+
+        ResultDto first = results.results().get(0);
+        assertThat(first.hash()).isEqualTo("first");
+        assertThat(first.mainHits()).containsExactlyInAnyOrder(1, 2, 3, 4, 5);
+        assertThat(first.euroHits()).containsExactlyInAnyOrder(1, 2);
+        assertThat(first.winningCombination()).isEqualTo(WinningCombination.FIVE_PLUS_TWO);
+
+        ResultDto second = results.results().get(1);
+        assertThat(second.hash()).isEqualTo("second");
+        assertThat(second.mainHits()).containsExactlyInAnyOrder(1, 2);
+        assertThat(second.euroHits()).isEmpty();
+        assertThat(second.winningCombination()).isEqualTo(WinningCombination.TWO_PLUS_ZERO);
+
+        verify(playerRepository)
+                .saveAll(any());
     }
 
-    @Test
-    public void it_should_generate_fail_message_when_winningNumbers_is_empty() {
-        //        given
-        when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
-                .euroNumbers(Set.of())
-                .build());
-        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
-//        when
-        PlayersDto playersDto = resultCheckerFacade.generateResults();
-//        then
-        String message = playersDto.message();
-        assertThat(message).isEqualTo("failed");
-    }
 
     @Test
-    public void it_should_generate_result_with_correct_credentials() {
-        LocalDateTime nextDrawDate = LocalDateTime.of(2026, 1, 17, 12, 0, 0);
-        ResultCheckerFacade resultCheckerFacade = new ResultCheckerConfiguration().resultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, playerRepository);
-        when(numberGeneratorFacade.generateWinningNumbers()).thenReturn(WinningNumbersDto.builder()
-                .euroNumbers(Set.of(1, 2, 3, 4, 5))
-                .build());
-        String hash = "hash";
-        when(numberReceiverFacade.retrieveAllTicketsByNextDrawDate()).thenReturn(List.of(TicketDto.builder()
-                        .hash(hash)
-                        .drawDate(nextDrawDate)
-                        .numbersFromUser(Set.of(1, 2, 10, 12, 50))
-                        .build())
+    void should_return_failed_message_when_main_winning_numbers_are_null() {
+
+        when(numberGeneratorFacade.generateWinningNumbers())
+                .thenReturn(
+                        WinningNumbersDto.builder()
+                                .mainNumbers(null)
+                                .euroNumbers(Set.of(1, 2))
+                                .build()
+                );
+
+        PlayersDto results = resultCheckerFacade.generateResults();
+        assertThat(results.message()).isEqualTo("failed");
+        verifyNoInteractions(
+                numberReceiverFacade,
+                playerRepository
         );
-        resultCheckerFacade.generateResults();
-        ResultDto byHash = resultCheckerFacade.findByTicketId(hash);
-
-        ResultDto expectedResult = ResultDto.builder()
-                .hash(hash)
-                .numbers(Set.of(1, 2, 10, 12, 50))
-                .correctNumbers(Set.of(1, 2))
-                .drawDate(nextDrawDate)
-                .isWinner(false)
-                .build();
-
-        assertThat(expectedResult).isEqualTo(byHash);
     }
+
+    @Test
+    void should_return_failed_message_when_euro_winning_numbers_are_null() {
+
+        when(numberGeneratorFacade.generateWinningNumbers())
+                .thenReturn(
+                        WinningNumbersDto.builder()
+                                .mainNumbers(Set.of(1, 2, 3, 4, 5))
+                                .euroNumbers(null)
+                                .build()
+                );
+
+        PlayersDto results = resultCheckerFacade.generateResults();
+        assertThat(results.message()).isEqualTo("failed");
+        verifyNoInteractions(
+                numberReceiverFacade,
+                playerRepository
+        );
+    }
+
+    @Test
+    void should_return_failed_message_when_main_winning_numbers_are_empty() {
+
+        when(numberGeneratorFacade.generateWinningNumbers())
+                .thenReturn(
+                        WinningNumbersDto.builder()
+                                .mainNumbers(Set.of())
+                                .euroNumbers(Set.of(1, 2))
+                                .build()
+                );
+
+        PlayersDto results = resultCheckerFacade.generateResults();
+        assertThat(results.message()).isEqualTo("failed");
+        verifyNoInteractions(
+                numberReceiverFacade,
+                playerRepository
+        );
+    }
+
+    @Test
+    void should_return_failed_message_when_euro_winning_numbers_are_empty() {
+
+        when(numberGeneratorFacade.generateWinningNumbers())
+                .thenReturn(
+                        WinningNumbersDto.builder()
+                                .mainNumbers(Set.of(1, 2, 3, 4, 5))
+                                .euroNumbers(Set.of())
+                                .build()
+                );
+
+        PlayersDto results = resultCheckerFacade.generateResults();
+        assertThat(results.message()).isEqualTo("failed");
+        verifyNoInteractions(
+                numberReceiverFacade,
+                playerRepository
+        );
+    }
+
+    @Test
+    void should_find_result_by_ticket_id() {
+
+        LocalDateTime drawDate = LocalDateTime.of(2026, 1, 17, 12, 0);
+
+        LotteryResult lotteryResult =
+                LotteryResult.builder()
+                        .hash("hash")
+                        .drawDate(drawDate)
+                        .mainHits(Set.of(1, 2, 3))
+                        .euroHits(Set.of(1))
+                        .winningCombination(
+                                WinningCombination.THREE_PLUS_ONE
+                        )
+                        .build();
+
+        when(playerRepository.findById("hash")).thenReturn(Optional.of(lotteryResult));
+
+        ResultDto result = resultCheckerFacade.findByTicketId("hash");
+        assertThat(result.hash()).isEqualTo("hash");
+        assertThat(result.drawDate()).isEqualTo(drawDate);
+        assertThat(result.mainHits()).containsExactlyInAnyOrder(1, 2, 3);
+        assertThat(result.euroHits()).containsExactly(1);
+        assertThat(result.winningCombination()).isEqualTo(WinningCombination.THREE_PLUS_ONE);
+    }
+
+    @Test
+    void should_throw_exception_when_result_is_not_found() {
+
+        when(playerRepository.findById("missing")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(
+                () -> resultCheckerFacade.findByTicketId("missing")
+        )
+                .isInstanceOf(PlayerResultNotFoundException.class)
+                .hasMessage("Not found for id: missing");
+    }
+
+
 }

@@ -1,22 +1,18 @@
 package org.example.domain.numberreceiver;
 
-import lombok.AllArgsConstructor;
-
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
-@AllArgsConstructor
 class NumberValidator {
 
-    private static final int THE_EXACT_MAIN_NUMBER_OF_NUMBERS_GIVEN = 5;
-    private static final int THE_EXACT_EURO_NUMBER_OF_NUMBERS_GIVEN = 2;
-    private static final int MINIMAL_MAIN_NUMBER_FROM_USER = 1;
-    private static final int MINIMAL_EURO_NUMBER_FROM_USER = 1;
-    private static final int MAXIMAL_MAIN_NUMBER_FROM_USER = 50;
-    private static final int MAXIMAL_EURO_NUMBER_FROM_USER = 10;
+    private static final int MAIN_NUMBERS_COUNT = 5;
+    private static final int EURO_NUMBERS_COUNT = 2;
+    private static final int MAIN_NUMBER_MIN = 1;
+    private static final int EURO_NUMBER_MIN = 1;
+    private static final int MAIN_NUMBER_MAX = 50;
+    private static final int EURO_NUMBER_MAX = 10;
 
     List<ValidationResult> validate(PlayerNumbers numbers) {
         List<ValidationResult> errors = new LinkedList<>();
@@ -49,23 +45,23 @@ class NumberValidator {
     String createResultMessage(List<ValidationResult> errors) {
         return errors.stream()
                 .map(validationResult -> validationResult.info)
-                .collect(Collectors.joining(","));
+                .collect(Collectors.joining(", "));
     }
 
     private boolean isMainNumbersSizeEqualFive(List<Integer> mainNumbersFromUser) {
-        return mainNumbersFromUser.size() == THE_EXACT_MAIN_NUMBER_OF_NUMBERS_GIVEN;
+        return mainNumbersFromUser.size() == MAIN_NUMBERS_COUNT;
     }
     private boolean isEuroNumbersSizeEqualTwo(List<Integer> euroNumbersFromUser) {
-        return euroNumbersFromUser.size() == THE_EXACT_EURO_NUMBER_OF_NUMBERS_GIVEN;
+        return euroNumbersFromUser.size() == EURO_NUMBERS_COUNT;
     }
 
     boolean areAllMainNumbersInRange(List<Integer> mainNumbersFromUser) {
         return mainNumbersFromUser.stream()
-                .allMatch(number -> number >= MINIMAL_MAIN_NUMBER_FROM_USER && number <= MAXIMAL_MAIN_NUMBER_FROM_USER);
+                .allMatch(number -> number >= MAIN_NUMBER_MIN && number <= MAIN_NUMBER_MAX);
     }
-    boolean areAllEuroNumbersInRange(List<Integer> mainNumbersFromUser) {
-        return mainNumbersFromUser.stream()
-                .allMatch(number -> number >= MINIMAL_EURO_NUMBER_FROM_USER && number <= MAXIMAL_EURO_NUMBER_FROM_USER);
+    boolean areAllEuroNumbersInRange(List<Integer> euroNumbersFromUser) {
+        return euroNumbersFromUser.stream()
+                .allMatch(number -> number >= EURO_NUMBER_MIN && number <= EURO_NUMBER_MAX);
     }
 
     boolean hasDuplicates(List<Integer> numbers) {

@@ -23,10 +23,10 @@ public class TicketRepositoryTestImpl implements TicketRepository {
         return ticket;
     }
 
-    @Override
-    public Ticket findByHash(String hash) {
-        return inMemoryDatabase.get(hash);
-    }
+//    @Override
+//    public Ticket findByHash(String hash) {
+//        return inMemoryDatabase.get(hash);
+//    }
 
     @Override
     public List<Ticket> findAllTicketsByDrawDate(LocalDateTime date) {
@@ -34,6 +34,11 @@ public class TicketRepositoryTestImpl implements TicketRepository {
                 .stream()
                 .filter(ticket -> ticket.drawDate().equals(date))
                 .toList();
+    }
+
+    @Override
+    public Optional<Ticket> findByHash(String hash) {
+        return Optional.ofNullable(inMemoryDatabase.get(hash));
     }
 
 

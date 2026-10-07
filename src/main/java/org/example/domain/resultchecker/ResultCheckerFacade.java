@@ -21,18 +21,19 @@ public class ResultCheckerFacade    {
 
     public PlayersDto generateResults() {
         WinningNumbersDto winningNumbersDto = numberGeneratorFacade.generateWinningNumbers();
-        Set<Integer> winningNumbers = winningNumbersDto.mainNumbers();
-        if (winningNumbers == null || winningNumbers.isEmpty()) {
+        Set<Integer> winningMainNumbers = winningNumbersDto.mainNumbers();
+        Set<Integer> winningEuroNumbers = winningNumbersDto.euroNumbers();
+        if ((winningMainNumbers == null || winningMainNumbers.isEmpty()) || (winningEuroNumbers == null || winningEuroNumbers.isEmpty())) {
             return PlayersDto.builder()
                     .message("failed")
                     .build();
         }
         List<TicketDto> ticketDtos = numberReceiverFacade.retrieveAllTicketsByNextDrawDate();
         List<Ticket> tickets = Mapper.mapFromTicketDtoToTicket(ticketDtos);
-        List<LotteryResult> players = winnerRetriever.retrieveAllWinners(tickets, winningNumbers);
-        playerRepository.saveAll(players);
+        List<LotteryResult> results = winnerRetriever.retrieveAllResults(tickets, winningMainNumbers, winningEuroNumbers);
+        playerRepository.saveAll(results);
         return PlayersDto.builder()
-                .results(Mapper.mapFromPlayersToResultsDto(players))
+                .results(Mapper.mapFromLotteryResultsToResultsDto(results))
                 .message("success")
                 .build();
     }
@@ -42,10 +43,10 @@ public class ResultCheckerFacade    {
                 .orElseThrow(() -> new PlayerResultNotFoundException("Not found for id: " + ticketId));
         return ResultDto.builder()
                 .hash(player.hash())
-                .numbers(player.numbers())
-                .correctNumbers(player.correctNumbers())
                 .drawDate(player.drawDate())
-                .isWinner(player.isWinner())
+                .mainHits(player.mainHits())
+                .euroHits(player.euroHits())
+                .winningCombination(player.winningCombination())
                 .build();
     }
 }

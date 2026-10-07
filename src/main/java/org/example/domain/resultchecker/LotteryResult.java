@@ -1,14 +1,17 @@
 package org.example.domain.resultchecker;
 
 import lombok.Builder;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 import java.util.Set;
 
+@Document
 @Builder
-public record LotteryResult(String hash,
-                            Set<Integer> numbers,
-                            Set<Integer> correctNumbers,
+public record LotteryResult(
+                            String hash,
                             LocalDateTime drawDate,
-                            boolean isWinner) {
+                            Set<Integer> mainHits,
+                            Set<Integer> euroHits,
+                            WinningCombination winningCombination) {
 }

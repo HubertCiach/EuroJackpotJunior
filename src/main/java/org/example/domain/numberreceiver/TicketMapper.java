@@ -2,7 +2,7 @@ package org.example.domain.numberreceiver;
 
 import org.example.domain.numberreceiver.dto.TicketDto;
 
-public class TicketMapper {
+class TicketMapper {
      static TicketDto mapFromTicket(Ticket ticket) {
         return TicketDto.builder()
                 .mainNumbers(ticket.mainNumbers())

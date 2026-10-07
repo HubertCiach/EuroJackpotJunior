@@ -142,7 +142,7 @@ class NumberReceiverFacadeTest {
 //        given
         HashGenerable hashGenerator = new HashGeneratorTestImpl();
         NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
-        List<Integer> mainNumbersFromUser = List.of(1, 2, 3, 4, 5, 60);
+        List<Integer> mainNumbersFromUser = List.of(1, 2, 3, 4, 60);
         List<Integer> euroNumbersFromUser = List.of(1, 2);
         PlayerNumbers playerNumbers = new PlayerNumbers(mainNumbersFromUser, euroNumbersFromUser);
 //        when
@@ -163,7 +163,37 @@ class NumberReceiverFacadeTest {
 //        when
         NumberReceiverResponseDto result = numberReceiverFacade.inputNumbers(playerNumbers);
 //        then
-        NumberReceiverResponseDto expectedResult = new NumberReceiverResponseDto(ValidationResult.MAIN_NUMBERS_NOT_IN_RANGE.info, null);
+        NumberReceiverResponseDto expectedResult = new NumberReceiverResponseDto(ValidationResult.EURO_NUMBERS_NOT_IN_RANGE.info, null);
+        assertThat(result).isEqualTo(expectedResult);
+    }
+
+    @Test
+    public void should_return_failed_when_user_give_main_number_with_duplicate() {
+//        given
+        HashGenerable hashGenerator = new HashGeneratorTestImpl();
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
+        List<Integer> mainNumbersFromUser = List.of(1, 2, 3, 4, 4);
+        List<Integer> euroNumbersFromUser = List.of(1, 2);
+        PlayerNumbers playerNumbers = new PlayerNumbers(mainNumbersFromUser, euroNumbersFromUser);
+//        when
+        NumberReceiverResponseDto result = numberReceiverFacade.inputNumbers(playerNumbers);
+//        then
+        NumberReceiverResponseDto expectedResult = new NumberReceiverResponseDto(ValidationResult.MAIN_NUMBERS_HAVE_DUPLICATE.info, null);
+        assertThat(result).isEqualTo(expectedResult);
+    }
+
+    @Test
+    public void should_return_failed_when_user_give_euro_number_with_duplicate() {
+//        given
+        HashGenerable hashGenerator = new HashGeneratorTestImpl();
+        NumberReceiverFacade numberReceiverFacade = new NumberReceiverConfiguration().numberReceiverFacade(hashGenerator, clock, ticketRepository);
+        List<Integer> mainNumbersFromUser = List.of(1, 2, 3, 4, 5);
+        List<Integer> euroNumbersFromUser = List.of(1, 1);
+        PlayerNumbers playerNumbers = new PlayerNumbers(mainNumbersFromUser, euroNumbersFromUser);
+//        when
+        NumberReceiverResponseDto result = numberReceiverFacade.inputNumbers(playerNumbers);
+//        then
+        NumberReceiverResponseDto expectedResult = new NumberReceiverResponseDto(ValidationResult.EURO_NUMBERS_HAVE_DUPLICATE.info, null);
         assertThat(result).isEqualTo(expectedResult);
     }
 
