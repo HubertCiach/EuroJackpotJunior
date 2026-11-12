@@ -4,6 +4,8 @@ import org.example.domain.numberreceiver.NumberReceiverFacade;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.time.Clock;
+
 @Configuration
 public class NumberGeneratorConfiguration {
 
@@ -13,7 +15,4 @@ public class NumberGeneratorConfiguration {
         return new NumberGeneratorFacade(numberReceiverFacade, randomNumberGenerable, winningNumbersRepository, winningsNumberValidator);
     }
 
-    NumberGeneratorFacade createForTest(NumberReceiverFacade numberReceiverFacade, RandomNumberGenerable randomNumberGenerator, WinningNumbersRepository winningNumbersRepository) {
-        return numberGeneratorFacade(winningNumbersRepository, numberReceiverFacade, randomNumberGenerator);
-    }
 }

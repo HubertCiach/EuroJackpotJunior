@@ -4,13 +4,14 @@ import lombok.AllArgsConstructor;
 import org.example.domain.resultannouncer.Dto.ResultAnnouncerResponseDto;
 import org.example.domain.resultannouncer.Dto.ResponseDto;
 import org.example.domain.resultchecker.Dto.ResultDto;
+import org.example.domain.resultchecker.PlayerResultNotFoundException;
 import org.example.domain.resultchecker.ResultCheckerFacade;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
-import static org.example.domain.resultannouncer.isWinnerMessage.*;
+import static org.example.domain.resultannouncer.WinnerMessage.*;
 
 @AllArgsConstructor
 public class ResultAnnouncerFacade {
@@ -19,47 +20,48 @@ public class ResultAnnouncerFacade {
     private final Clock clock;
 
     public ResultAnnouncerResponseDto checkTicket(String hash) {
-        if (isWinnerResultRepository.existsById(hash)){
-            Optional<IsWinnerResult> isWinnerResultCashed = isWinnerResultRepository.findById(hash);
-            if (isWinnerResultCashed.isPresent()) {
-                return new ResultAnnouncerResponseDto(Mapper.mapToIsWinnerResultDto(isWinnerResultCashed.get()), CHECKED.info);
-            }
-        }
-        ResultDto resultDto = resultCheckerFacade.findByTicketId(hash);
-        if (resultDto == null) {
-            return new ResultAnnouncerResponseDto(null, HASH_DOES_NOT_EXIST.info);
-        }
-        ResponseDto isWinnerResultDto = buildIsWinnerResultDto(resultDto);
-        IsWinnerResult result = buildIsWinnerResult(isWinnerResultDto);
-        isWinnerResultRepository.save(result);
-        if (isWinnerResultRepository.existsById(hash) && !isAfterResultAnnouncementTime(resultDto)) {
-            return new ResultAnnouncerResponseDto(isWinnerResultDto, WAIT.info);
+        Optional<IsWinnerResult> cachedResult = isWinnerResultRepository.findById(hash);
+
+        if (cachedResult.isPresent()) {
+            return new ResultAnnouncerResponseDto(
+                    Mapper.mapToResponseDto(cachedResult.get()),
+                    CHECKED.info
+            );
         }
 
-        if (resultCheckerFacade.findByTicketId(hash).isWinner()) {
-            return new ResultAnnouncerResponseDto(isWinnerResultDto, WIN.info);
-        }
-        return new ResultAnnouncerResponseDto(isWinnerResultDto, LOSE.info);
+            ResultDto resultDto = resultCheckerFacade.findByTicketId(hash);;
+
+            ResponseDto responseDto = buildResponseDto(resultDto);
+
+            if (!isAfterResultAnnouncementTime(resultDto)) {
+                return new ResultAnnouncerResponseDto(responseDto, WAIT.info);
+            }
+            IsWinnerResult result = buildIsWinnerResult(responseDto);
+
+            isWinnerResultRepository.save(result);
+
+            if (resultDto.winningCombination().isWinningCombination()) {
+                return new ResultAnnouncerResponseDto(responseDto, WIN.info);
+            }
+            return new ResultAnnouncerResponseDto(responseDto, LOSE.info);
     }
 
-
-
-    private static ResponseDto buildIsWinnerResultDto(ResultDto byHash) {
+    private static ResponseDto buildResponseDto(ResultDto hash) {
         return ResponseDto.builder()
-                .hash(byHash.hash())
-                .numbersFromUser(byHash.numbers())
-                .correctNumbers(byHash.correctNumbers())
-                .drawDate(byHash.drawDate())
-                .isWinner(byHash.isWinner())
+                .hash(hash.hash())
+                .drawDate(hash.drawDate())
+                .mainHits(hash.mainHits())
+                .euroHits(hash.euroHits())
+                .winningCombination(hash.winningCombination())
                 .build();
     }
-    private static IsWinnerResult buildIsWinnerResult(ResponseDto isWinnerResultDto) {
+    private static IsWinnerResult buildIsWinnerResult(ResponseDto responseDto) {
         return IsWinnerResult.builder()
-                .hash(isWinnerResultDto.hash())
-                .numbersFromUser(isWinnerResultDto.numbersFromUser())
-                .correctNumbers(isWinnerResultDto.correctNumbers())
-                .drawDate(isWinnerResultDto.drawDate())
-                .isWinner(isWinnerResultDto.isWinner())
+                .hash(responseDto.hash())
+                .drawDate(responseDto.drawDate())
+                .mainHits(responseDto.mainHits())
+                .euroHits(responseDto.euroHits())
+                .winningCombination(responseDto.winningCombination())
                 .build();
     }
     private boolean isAfterResultAnnouncementTime(ResultDto resultDto) {

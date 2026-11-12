@@ -49,7 +49,7 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
 
     @Test
     @WithMockUser
-    void should_throw_exception_500_when_when_fault_empty_response() {
+    void should_throw_exception_500_when_fault_empty_response() {
         wireMockServer.stubFor(WireMock.get(urlPathEqualTo("/api/v1.0/random"))
                 .withQueryParam("min", equalTo("1"))
                 .withQueryParam("max", equalTo("50"))
@@ -67,7 +67,7 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
 
     @Test
     @WithMockUser
-    void should_return_zero_job_offers_when_status_is_204_no_content() {
+    void should_return_empty_response_when_status_is_204_no_content() {
             wireMockServer.stubFor(WireMock.get(urlPathEqualTo("/api/v1.0/random"))
                     .withQueryParam("min", equalTo("1"))
                     .withQueryParam("max", equalTo("50"))
@@ -128,7 +128,7 @@ public class RandomNumberGeneratorRestTemplateErrorIntegrationTest {
 
     @Test
     @WithMockUser
-    void should_return_zero_job_offers_when_response_delay_is_5000_ms_and_client_has_1000ms_read_timeout() {
+    void should_return_empty_response_when_response_delay_is_5000_ms_and_client_has_1000ms_read_timeout() {
         // given
         wireMockServer.stubFor(WireMock.get(urlPathEqualTo("/api/v1.0/random"))
                 .withQueryParam("min", equalTo("1"))

@@ -3,52 +3,112 @@ package org.example.apivalidationerror;
 import org.example.BaseIntegrationTest;
 import org.example.infrastructure.apivalidation.ApiValidationErrorDto;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.ResultActions;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-public class ApiValidationFailedIntegrationTest extends BaseIntegrationTest {
+class ApiValidationFailedIntegrationTest extends BaseIntegrationTest {
+
+    private static final String INPUT_NUMBERS_URL = "/inputNumbers";
 
     @Test
     @WithMockUser
-    public void should_return_400_bad_request_and_validation_message_when_request_has_empty_input_numbers() throws Exception {
-        ResultActions perform = mockMvc.perform(post("/inputNumbers")
-                .content("""
-                        {
-                        "inputNumbers": []
-                        }
-                        """.trim()
-                ).contentType(MediaType.APPLICATION_JSON)
-        );
-        MvcResult mvcResult = perform.andExpect(status().isBadRequest()).andReturn();
-        String json = mvcResult.getResponse().getContentAsString();
-        ApiValidationErrorDto result = objectMapper.readValue(json, ApiValidationErrorDto.class);
-        assertThat(result.messages()).containsExactly(
-                "inputNumbers must not be empty"
+    void shouldRejectRequestWhenMainNumbersAreEmpty() throws Exception {
+        assertValidationError(
+                """
+                {
+                    "mainNumbers": [],
+                    "euroNumbers": [1, 2]
+                }
+                """,
+                "mainNumbers must not be empty"
         );
     }
 
     @Test
     @WithMockUser
-    public void should_return_400_bad_request_and_validation_message_when_request_does_not_have_input_numbers() throws Exception {
-        ResultActions perform = mockMvc.perform(post("/inputNumbers")
-                .content("""
-                        {
-                        }
-                        """.trim()
-                ).contentType(MediaType.APPLICATION_JSON)
+    void shouldRejectRequestWhenMainNumbersAreNull() throws Exception {
+        assertValidationError(
+                """
+                {
+                    "mainNumbers": null,
+                    "euroNumbers": [1, 2]
+                }
+                """,
+                "mainNumbers must not be null"
         );
-        MvcResult mvcResult = perform.andExpect(status().isBadRequest()).andReturn();
-        String json = mvcResult.getResponse().getContentAsString();
-        ApiValidationErrorDto result = objectMapper.readValue(json, ApiValidationErrorDto.class);
-        assertThat(result.messages()).containsExactlyInAnyOrder(
-        "inputNumbers must not be null",
-                "inputNumbers must not be empty"
+    }
+
+    @Test
+    @WithMockUser
+    void shouldRejectRequestWhenEuroNumbersAreEmpty() throws Exception {
+        assertValidationError(
+                """
+                {
+                    "mainNumbers": [1, 2, 3, 4, 5],
+                    "euroNumbers": []
+                }
+                """,
+                "euroNumbers must not be empty"
         );
+    }
+
+    @Test
+    @WithMockUser
+    void shouldRejectRequestWhenEuroNumbersAreNull() throws Exception {
+        assertValidationError(
+                """
+                {
+                    "mainNumbers": [1, 2, 3, 4, 5],
+                    "euroNumbers": null
+                }
+                """,
+                "euroNumbers must not be null"
+        );
+    }
+
+    @Test
+    @WithMockUser
+    void shouldRejectRequestWhenBothNumberFieldsAreMissing() throws Exception {
+        assertValidationError(
+                """
+                {}
+                """,
+                "mainNumbers must not be null",
+                "euroNumbers must not be null"
+        );
+    }
+
+    private void assertValidationError(
+            String requestBody,
+            String... expectedMessages
+    ) throws Exception {
+
+        var response = mockMvc.perform(
+                        post(INPUT_NUMBERS_URL)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(requestBody)
+                )
+                .andExpect(status().isBadRequest())
+                .andReturn()
+                .getResponse();
+
+        assertThat(response.getContentType())
+                .startsWith(MediaType.APPLICATION_JSON_VALUE);
+
+        ApiValidationErrorDto errorDto = objectMapper.readValue(
+                response.getContentAsString(),
+                ApiValidationErrorDto.class
+        );
+
+        assertThat(errorDto.status())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+
+        assertThat(errorDto.messages())
+                .containsExactlyInAnyOrder(expectedMessages);
     }
 }

@@ -3,10 +3,12 @@ package org.example.infrastructure.resultchecker.scheduler;
 import lombok.AllArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.example.domain.numbergenerator.NumberGeneratorFacade;
-import org.example.domain.resultchecker.Dto.PlayersDto;
+import org.example.domain.numberreceiver.DrawDateGenerator;
 import org.example.domain.resultchecker.ResultCheckerFacade;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
+
+import java.time.LocalDateTime;
 
 @Log4j2
 @Component
@@ -15,15 +17,23 @@ public class ResultCheckerScheduler {
 
     private final ResultCheckerFacade resultCheckerFacade;
     private final NumberGeneratorFacade numberGeneratorFacade;
+    private final DrawDateGenerator drawDateGenerator;
 
     @Scheduled(cron = "${eurojackpot.number-checker.lotteryRunOccurrence}")
-    public PlayersDto generateWinners() {
+    public void generateWinners() {
         log.info("ResultCheckerScheduler started...");
-        if (!numberGeneratorFacade.areWinningNumbersGeneratedByDate()) {
-            log.info("Winnings numbers are not generetaed yet");
-            throw new RuntimeException("Winnings numbers are not generated");
+
+        LocalDateTime drawDate = drawDateGenerator.getPreviousDrawDate();
+
+        if (!numberGeneratorFacade.areWinningNumbersGeneratedByDate(drawDate)) {
+            log.info("Winning numbers for {} are not generated yet. Skipping this run.", drawDate);
+            return;
         }
-        log.info("Winning numbers has been fetched");
-        return resultCheckerFacade.generateResults();
+
+        if (resultCheckerFacade.areResultsCompletedByDate(drawDate)) {
+            log.info("Results for {} are already completed.", drawDate);
+            return;
+        }
+        resultCheckerFacade.generateResults(drawDate);
     }
 }

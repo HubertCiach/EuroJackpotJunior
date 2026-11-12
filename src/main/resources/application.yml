@@ -20,7 +20,7 @@ eurojackpot:
           connectionTimeout: 5000
           readTimeout: 5000
   number-checker:
-    lotteryRunOccurrence: "0 55 11 * * 6"
+    lotteryRunOccurrence: "0 05 12 * * 6"
 
 auth:
   jwt:

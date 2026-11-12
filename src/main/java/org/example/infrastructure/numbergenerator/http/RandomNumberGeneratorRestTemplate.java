@@ -22,8 +22,6 @@ public class RandomNumberGeneratorRestTemplate implements RandomNumberGenerable 
 
     private final RestTemplate restTemplate;
     public static final String RANDOM_NUMBER_SERVICE_PATH = "/api/v1.0/random";
-    public static final int MAXIMAL_WINNING_MAIN_NUMBERS = 5;
-    public static final int MAXIMAL_WINNING_EURO_NUMBERS = 2;
     public static final int MAIN_NUMBERS_COUNT = 5;
     public static final int MAIN_NUMBERS_LOWER_BAND = 1;
     public static final int MAIN_NUMBERS_UPPER_BAND = 50;
@@ -57,38 +55,6 @@ public class RandomNumberGeneratorRestTemplate implements RandomNumberGenerable 
                     HttpStatus.INTERNAL_SERVER_ERROR
             );
         }
-
-//        try {
-//            final ResponseEntity<List<Integer>> response = makeGetRequestForMainNumbers(MAIN_NUMBERS_COUNT, MAIN_NUMBERS_LOWER_BAND, MAIN_NUMBERS_UPPER_BAND, requestEntity);
-//            Set<Integer> fiveDistinctNumbers = getFiveRandomDistinctNumbers(response);
-//            if (fiveDistinctNumbers.size() != MAXIMAL_WINNING_MAIN_NUMBERS) {
-//                log.error("Set is less than: {} Have to request one more time", MAIN_NUMBERS_COUNT);
-//                throw new IllegalStateException("Could not generate 5 unique main numbers");
-//            }
-//        } catch (ResourceAccessException e) {
-//            log.error("Error while fetching winning numbers using http client: " + e.getMessage());
-//            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
-//        } catch (IllegalArgumentException e) {
-//            log.error("Error while fetching winning numbers using http client:" + e.getMessage());
-//            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
-//        }
-
-//        try {
-//            final ResponseEntity<List<Integer>> response = makeGetRequestForEuroNumbers(EURO_NUMBERS_COUNT, EURO_NUMBERS_LOWER_BAND, EURO_NUMBERS_UPPER_BAND, requestEntity);
-//            Set<Integer> twoDistinctNumbers = getTwoRandomDistinctNumbers(response);
-//            if (twoDistinctNumbers.size() != MAXIMAL_WINNING_EURO_NUMBERS) {
-//                log.error("Set is less than: {} Have to request one more time", EURO_NUMBERS_COUNT);
-//                throw new IllegalStateException("Could not generate 2 unique euro numbers");
-//
-//            }
-//
-//        } catch (ResourceAccessException e) {
-//            log.error("Error while fetching winning numbers using http client: " + e.getMessage());
-//            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
-//        } catch (IllegalArgumentException e) {
-//            log.error("Error while fetching winning numbers using http client:" + e.getMessage());
-//            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR);
-//        }
     }
 
     private ResponseEntity<List<Integer>> makeGetRequestForMainNumbers(int mainNumbersCount, int mainNumbersLowerBand, int mainNumbersUpperBand, HttpEntity<HttpHeaders> requestEntity) {
@@ -97,13 +63,12 @@ public class RandomNumberGeneratorRestTemplate implements RandomNumberGenerable 
                 .queryParam("max", mainNumbersUpperBand)
                 .queryParam("count", mainNumbersCount)
                 .toUriString();
-        ResponseEntity<List<Integer>> mainNumbers = restTemplate.exchange(
+        return restTemplate.exchange(
                 url,
                 HttpMethod.GET,
                 requestEntity,
                 new ParameterizedTypeReference<>() {
                 });
-        return mainNumbers;
     }
 
     private Set<Integer> getFiveRandomDistinctNumbers(ResponseEntity<List<Integer>> mainNumbers) {
@@ -125,13 +90,12 @@ public class RandomNumberGeneratorRestTemplate implements RandomNumberGenerable 
                 .queryParam("max", euroNumbersUpperBand)
                 .queryParam("count", euroNumbersCount)
                 .toUriString();
-        ResponseEntity<List<Integer>> euroNumbers = restTemplate.exchange(
+        return restTemplate.exchange(
                 url,
                 HttpMethod.GET,
                 requestEntity,
                 new ParameterizedTypeReference<>() {
                 });
-        return euroNumbers;
     }
 
     private Set<Integer> getTwoRandomDistinctNumbers(ResponseEntity<List<Integer>> euroNumbers) {

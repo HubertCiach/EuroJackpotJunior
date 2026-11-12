@@ -72,4 +72,21 @@ public class WinningCombinationTest {
         assertThat(combination.isWinningCombination())
                 .isEqualTo(expected);
     }
+
+    @ParameterizedTest
+    @CsvSource({
+            "6, 0",
+            "0, 3",
+            "-1, 0",
+            "0, -1"
+    })
+    void should_throw_exception_for_invalid_hit_counts(
+            int mainHits,
+            int euroHits
+    ) {
+        assertThatThrownBy(
+                () -> WinningCombination.from(mainHits, euroHits)
+        )
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }

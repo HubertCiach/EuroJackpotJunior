@@ -85,4 +85,16 @@ public class MapperTest {
         assertThat(dto.winningCombination())
                 .isEqualTo(WinningCombination.THREE_PLUS_ONE);
     }
+
+    @Test
+    void should_return_empty_list_when_no_tickets_are_provided() {
+        assertThat(Mapper.mapFromTicketDtoToTicket(List.of()))
+                .isEmpty();
+    }
+
+    @Test
+    void should_return_empty_list_when_no_results_are_provided() {
+        assertThat(Mapper.mapFromLotteryResultsToResultsDto(List.of()))
+                .isEmpty();
+    }
 }

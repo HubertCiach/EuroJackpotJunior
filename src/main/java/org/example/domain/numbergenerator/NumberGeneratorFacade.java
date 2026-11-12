@@ -1,12 +1,15 @@
 package org.example.domain.numbergenerator;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.example.domain.numbergenerator.dto.GeneratedNumbers;
 import org.example.domain.numbergenerator.dto.WinningNumbersDto;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
+import org.springframework.stereotype.Component;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
-
+@Log4j2
 @AllArgsConstructor
 public class NumberGeneratorFacade {
 
@@ -16,6 +19,7 @@ public class NumberGeneratorFacade {
     private final WinningsNumberValidator winningsNumberValidator;
 
     public WinningNumbersDto generateWinningNumbers() {
+
         LocalDateTime nextDrawDate = numberReceiverFacade.retrieveNextDrawDate();
         GeneratedNumbers generatedNumbers = numberGenerator.generate();
         winningsNumberValidator.validate(generatedNumbers);
@@ -40,9 +44,8 @@ public class NumberGeneratorFacade {
                 .build();
     }
 
-    public boolean areWinningNumbersGeneratedByDate() {
-        LocalDateTime nextDrawDate = numberReceiverFacade.retrieveNextDrawDate();
-        return winningNumbersRepository.existsByDrawDate(nextDrawDate);
+    public boolean areWinningNumbersGeneratedByDate(LocalDateTime drawDate) {
+        return winningNumbersRepository.existsByDrawDate(drawDate);
     }
 
 }

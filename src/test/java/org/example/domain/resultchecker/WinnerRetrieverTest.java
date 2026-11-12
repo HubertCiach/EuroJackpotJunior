@@ -110,4 +110,15 @@ public class WinnerRetrieverTest {
         assertThat(secondResult.winningCombination())
                 .isEqualTo(WinningCombination.TWO_PLUS_ZERO);
     }
+
+    @Test
+    void should_return_empty_list_when_there_are_no_tickets() {
+        List<LotteryResult> results = winnerRetriever.retrieveAllResults(
+                List.of(),
+                Set.of(1, 2, 3, 4, 5),
+                Set.of(1, 2)
+        );
+
+        assertThat(results).isEmpty();
+    }
 }

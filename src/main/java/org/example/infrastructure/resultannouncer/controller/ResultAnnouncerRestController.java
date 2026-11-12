@@ -19,6 +19,4 @@ public class ResultAnnouncerRestController {
         ResultAnnouncerResponseDto resultAnnouncerResponseDto = resultAnnouncerFacade.checkTicket(id);
         return ResponseEntity.ok(resultAnnouncerResponseDto);
     }
-
-
 }
