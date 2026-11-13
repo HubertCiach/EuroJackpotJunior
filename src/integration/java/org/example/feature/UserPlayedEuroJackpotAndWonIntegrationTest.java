@@ -123,7 +123,7 @@ public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationT
                         }
                         """.trim()));
 
-        //    step 5: 3 days and 115 minute passed, and it is 5 minutes before the draw date (19.11.2022 11:55)
+        //    step 5: 3 days and 121 minute passed, and it is 1 minute after the draw date (19.11.2022 12:5)
 
         clock.plusDaysAndMinutes(3, 121);
 
@@ -135,11 +135,7 @@ public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationT
 
         assertThat(resultDto.winningCombination()).isEqualTo(WinningCombination.FIVE_PLUS_TWO);
 
-        //    step 7: 6 minutes passed, and it is 1 minute after draw time (19.11.2022 12:01)
-
-        clock.plusMinutes(6);
-
-        //    step 8: user made GET /results/sampleTicketId and system returned 200 (OK)
+        //    step 7: user made GET /results/sampleTicketId and system returned 200 (OK)
 
         ResultActions performGetResultsWithExistingId = mockMvc.perform(get("/results/" + ticketId));
 
