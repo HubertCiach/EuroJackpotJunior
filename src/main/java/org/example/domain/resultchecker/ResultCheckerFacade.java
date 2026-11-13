@@ -69,7 +69,7 @@ public class ResultCheckerFacade    {
     }
 
     public ResultDto findByTicketId(String ticketId) {
-        LotteryResult player = playerRepository.findById(ticketId)
+        LotteryResult player = playerRepository.findByHash(ticketId)
                 .orElseThrow(() -> new PlayerResultNotFoundException("Not found for id: " + ticketId));
         return ResultDto.builder()
                 .hash(player.hash())
