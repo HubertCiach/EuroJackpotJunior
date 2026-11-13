@@ -1,6 +1,7 @@
 package org.example.domain.resultannouncer;
 
 import lombok.Builder;
+import org.example.domain.resultchecker.WinningCombination;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -11,8 +12,8 @@ import java.util.Set;
 @Document
 record IsWinnerResult(
         @Id String hash,
-        Set<Integer> numbersFromUser,
-        Set<Integer> correctNumbers,
+        Set<Integer> mainHits,
+        Set<Integer> euroHits,
         LocalDateTime drawDate,
-        boolean isWinner) {
+        WinningCombination winningCombination) {
 }

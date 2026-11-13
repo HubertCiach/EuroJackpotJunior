@@ -9,6 +9,6 @@ import java.util.Set;
 public record TicketDto(
         LocalDateTime drawDate,
         String hash,
-        Set<Integer> numbersFromUser,
-        String message) {
+        Set<Integer> mainNumbers,
+        Set<Integer> euroNumbers) {
 }

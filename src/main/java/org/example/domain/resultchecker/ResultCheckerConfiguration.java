@@ -9,9 +9,9 @@ import org.springframework.context.annotation.Configuration;
 public class ResultCheckerConfiguration {
 
     @Bean
-    ResultCheckerFacade resultCheckerFacade(NumberGeneratorFacade numberGeneratorFacade, NumberReceiverFacade numberReceiverFacade, PlayerRepository playerRepository) {
+    ResultCheckerFacade resultCheckerFacade(NumberGeneratorFacade numberGeneratorFacade, NumberReceiverFacade numberReceiverFacade, PlayerRepository playerRepository, DrawProcessingRepository drawProcessingRepository) {
         WinnerRetriever winnerRetriever = new WinnerRetriever();
-        return new ResultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, winnerRetriever, playerRepository);
+        return new ResultCheckerFacade(numberGeneratorFacade, numberReceiverFacade, winnerRetriever, playerRepository, drawProcessingRepository);
     }
 
 }

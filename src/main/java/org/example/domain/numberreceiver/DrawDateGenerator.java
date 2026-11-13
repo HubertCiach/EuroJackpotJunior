@@ -1,12 +1,12 @@
 package org.example.domain.numberreceiver;
 
-import java.time.Clock;
-import java.time.DayOfWeek;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import org.springframework.stereotype.Component;
+
+import java.time.*;
 import java.time.temporal.TemporalAdjuster;
 import java.time.temporal.TemporalAdjusters;
 
+@Component
 public class DrawDateGenerator {
 
     private static final LocalTime DRAW_TIME = LocalTime.of(12,0,0);
@@ -18,16 +18,24 @@ public class DrawDateGenerator {
     }
 
     public LocalDateTime getNextDrawDate() {
-        LocalDateTime currentDateTime = LocalDateTime.now(clock);
-        if (isSaturdayAndBeforeNoon(currentDateTime)) {
-            return LocalDateTime.of(currentDateTime.toLocalDate(), DRAW_TIME);
+        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime todayAtDrawTime = LocalDateTime.of(now.toLocalDate(), DRAW_TIME);
+        if (now.getDayOfWeek() == DayOfWeek.SATURDAY && now.isBefore(todayAtDrawTime)) {
+            return todayAtDrawTime;
         }
-        LocalDateTime drawDate = currentDateTime.with(NEXT_DRAW_DATE);
-        return LocalDateTime.of(drawDate.toLocalDate(), DRAW_TIME);
+        LocalDate nextSaturday = now.toLocalDate().with(TemporalAdjusters.next(DayOfWeek.SATURDAY));
+        return LocalDateTime.of(nextSaturday, DRAW_TIME);
     }
 
-    private boolean isSaturdayAndBeforeNoon(LocalDateTime currentDateTime) {
-        return currentDateTime.getDayOfWeek().equals(DayOfWeek.SATURDAY) && currentDateTime.toLocalTime().isBefore(DRAW_TIME);
+    public LocalDateTime getPreviousDrawDate() {
+        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDate todayAtDrawDate = now.toLocalDate();
+
+        if (now.getDayOfWeek() == DayOfWeek.SATURDAY && !now.toLocalTime().isBefore(DRAW_TIME)) {
+            return LocalDateTime.of(todayAtDrawDate, DRAW_TIME);
+        }
+        LocalDate previousSaturday = todayAtDrawDate.with(TemporalAdjusters.previous(DayOfWeek.SATURDAY));
+        return LocalDateTime.of(previousSaturday, DRAW_TIME);
     }
 
 }

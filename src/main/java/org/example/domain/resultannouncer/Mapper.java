@@ -3,13 +3,13 @@ package org.example.domain.resultannouncer;
 import org.example.domain.resultannouncer.Dto.ResponseDto;
 
 public class Mapper {
-    static ResponseDto mapToIsWinnerResultDto(IsWinnerResult isWinnerResult) {
+    static ResponseDto mapToResponseDto(IsWinnerResult isWinnerResult) {
         return ResponseDto.builder()
                 .hash(isWinnerResult.hash())
+                .mainHits(isWinnerResult.mainHits())
+                .euroHits(isWinnerResult.euroHits())
                 .drawDate(isWinnerResult.drawDate())
-                .numbersFromUser(isWinnerResult.numbersFromUser())
-                .correctNumbers(isWinnerResult.correctNumbers())
-                .isWinner(isWinnerResult.isWinner())
+                .winningCombination(isWinnerResult.winningCombination())
                 .build();
     }
 }

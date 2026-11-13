@@ -11,20 +11,21 @@ public class Mapper {
         return ticketDtos.stream()
                 .map(ticketDto -> Ticket.builder()
                         .hash(ticketDto.hash())
-                        .numbersFromUser(ticketDto.numbersFromUser())
+                        .mainNumbers(ticketDto.mainNumbers())
+                        .euroNumbers(ticketDto.euroNumbers())
                         .drawDate(ticketDto.drawDate())
                         .build())
                 .toList();
     }
 
-    static List<ResultDto> mapFromPlayersToResultsDto(List<LotteryResult> players) {
-        return players.stream()
-                .map(player -> ResultDto.builder()
-                        .correctNumbers(player.correctNumbers())
-                        .numbers(player.numbers())
-                        .hash(player.hash())
-                        .drawDate(player.drawDate())
-                        .isWinner(player.isWinner())
+    static List<ResultDto> mapFromLotteryResultsToResultsDto(List<LotteryResult> results) {
+        return results.stream()
+                .map(result -> ResultDto.builder()
+                        .mainHits(result.mainHits())
+                        .euroHits(result.euroHits())
+                        .hash(result.hash())
+                        .drawDate(result.drawDate())
+                        .winningCombination(result.winningCombination())
                         .build())
                 .toList();
     }

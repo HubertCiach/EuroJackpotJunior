@@ -8,10 +8,10 @@ import java.time.Clock;
 @Configuration
 public class NumberReceiverConfiguration {
 
-    @Bean
-    Clock clock() {
-        return  Clock.systemUTC();
-    }
+//    @Bean
+//    Clock clock() {
+//        return  Clock.systemUTC();
+//    }
 
     @Bean
     HashGenerable hashGenerable() {

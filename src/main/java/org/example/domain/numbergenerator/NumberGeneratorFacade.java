@@ -1,12 +1,15 @@
 package org.example.domain.numbergenerator;
 
 import lombok.AllArgsConstructor;
-import org.example.domain.numbergenerator.Dto.FiveRandomNumbersDto;
-import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
+import lombok.extern.log4j.Log4j2;
+import org.example.domain.numbergenerator.dto.GeneratedNumbers;
+import org.example.domain.numbergenerator.dto.WinningNumbersDto;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
+import org.springframework.stereotype.Component;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
-
+@Log4j2
 @AllArgsConstructor
 public class NumberGeneratorFacade {
 
@@ -14,19 +17,21 @@ public class NumberGeneratorFacade {
     private final RandomNumberGenerable numberGenerator;
     private final WinningNumbersRepository winningNumbersRepository;
     private final WinningsNumberValidator winningsNumberValidator;
-    private final NumberGeneratorFacadeConfigurationProperties properties;
 
     public WinningNumbersDto generateWinningNumbers() {
+
         LocalDateTime nextDrawDate = numberReceiverFacade.retrieveNextDrawDate();
-        FiveRandomNumbersDto winningNumbers = numberGenerator.generateFiveRandomNumbers(properties.count(), properties.lowerBand(), properties.upperBand());
-        winningsNumberValidator.validate(winningNumbers.numbers());
+        GeneratedNumbers generatedNumbers = numberGenerator.generate();
+        winningsNumberValidator.validate(generatedNumbers);
         WinningNumbers save = winningNumbersRepository.save(WinningNumbers.builder()
                 .drawDate(nextDrawDate)
-                .winningNumbers(winningNumbers.numbers())
+                .mainNumbers(generatedNumbers.mainNumbers())
+                .euroNumbers(generatedNumbers.euroNumbers())
                 .build());
         return WinningNumbersDto.builder()
                 .drawDate(save.drawDate())
-                .winningNumbers(save.winningNumbers())
+                .mainNumbers(save.mainNumbers())
+                .euroNumbers(save.euroNumbers())
                 .build();
     }
     public WinningNumbersDto retrieveWinningNumbersByDrawDate(LocalDateTime date) {
@@ -34,13 +39,13 @@ public class NumberGeneratorFacade {
                 .orElseThrow(() -> new WinningNumbersNotFoundException("numbers not found"));
         return WinningNumbersDto.builder()
                 .drawDate(date)
-                .winningNumbers(winningNumbers.winningNumbers())
+                .mainNumbers(winningNumbers.mainNumbers())
+                .euroNumbers(winningNumbers.euroNumbers())
                 .build();
     }
 
-    public boolean areWinningNumbersGeneratedByDate() {
-        LocalDateTime nextDrawDate = numberReceiverFacade.retrieveNextDrawDate();
-        return winningNumbersRepository.existsByDrawDate(nextDrawDate);
+    public boolean areWinningNumbersGeneratedByDate(LocalDateTime drawDate) {
+        return winningNumbersRepository.existsByDrawDate(drawDate);
     }
 
 }

@@ -9,5 +9,5 @@ import java.util.Set;
 
 @Builder
 @Document
-record Ticket(@Id String hash, LocalDateTime drawDate, Set<Integer> numbersFromUser) {
+record Ticket(@Id String hash, LocalDateTime drawDate, Set<Integer> mainNumbers, Set<Integer> euroNumbers) {
 }

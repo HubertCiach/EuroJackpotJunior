@@ -1,11 +1,5 @@
 eurojackpot:
   number-generator:
-    lotteryRunOccurrence: "*/5 * * * * *"
+    lotteryRunOccurrence: "-"
   number-checker:
-    lotteryRunOccurrence: "*/7 * * * * *"
-
-spring:
-  cache:
-    type: none
-    redis:
-      time-to-live: PT1S
+    lotteryRunOccurrence: "-"

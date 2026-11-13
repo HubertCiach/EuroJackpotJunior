@@ -11,6 +11,10 @@ public class ResultAnnouncerConfiguration {
 
     @Bean
     ResultAnnouncerFacade resultAnnouncerFacade(ResultCheckerFacade resultCheckerFacade, IsWinnerResultRepository isWinnerResultRepository, Clock clock) {
-        return new ResultAnnouncerFacade(resultCheckerFacade, isWinnerResultRepository, clock);
+        return new ResultAnnouncerFacade(
+                resultCheckerFacade,
+                isWinnerResultRepository,
+                clock
+        );
     }
 }

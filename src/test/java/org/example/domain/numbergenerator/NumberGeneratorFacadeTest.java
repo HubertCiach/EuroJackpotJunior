@@ -1,129 +1,237 @@
+
 package org.example.domain.numbergenerator;
 
-import org.example.domain.numbergenerator.Dto.WinningNumbersDto;
+import org.example.domain.numbergenerator.dto.GeneratedNumbers;
+import org.example.domain.numbergenerator.dto.WinningNumbersDto;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 
-import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 
+@ExtendWith(MockitoExtension.class)
 class NumberGeneratorFacadeTest {
 
-    private final WinningNumbersRepository winningNumbersRepository = new WinningNumbersRepositoryForTest();
-    NumberReceiverFacade numberReceiverFacade = mock(NumberReceiverFacade.class);
+    @Mock
+    private WinningNumbersRepository winningNumbersRepository;
 
-    @Test
-    public void it_should_return_set_of_required_size() {
-//        given
-        RandomNumberGenerable numberGenerator = new NumberGeneratorTestImpl();
-        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(LocalDateTime.now());
-        NumberGeneratorFacade numberGeneratorFacade = new NumberGeneratorConfiguration().createForTest(numberReceiverFacade, numberGenerator, winningNumbersRepository);
-//        when
-        WinningNumbersDto winningNumbers = numberGeneratorFacade.generateWinningNumbers();
-//        then
-        assertThat(winningNumbers.winningNumbers().size()).isEqualTo(5);
+    @Mock
+    private NumberReceiverFacade numberReceiverFacade;
+
+    @Mock
+    private RandomNumberGenerable numberGenerator;
+
+    private NumberGeneratorFacade numberGeneratorFacade;
+
+    private final LocalDateTime drawDate =
+            LocalDateTime.of(2026, 1, 17, 12, 0);
+
+    private final GeneratedNumbers validNumbers = GeneratedNumbers.builder()
+            .mainNumbers(Set.of(1, 2, 3, 4, 5))
+            .euroNumbers(Set.of(1, 2))
+            .build();
+
+    @BeforeEach
+    void setUp() {
+        numberGeneratorFacade = new NumberGeneratorFacade(
+                numberReceiverFacade,
+                numberGenerator,
+                winningNumbersRepository,
+                new WinningsNumberValidator()
+        );
     }
 
     @Test
-    public void it_should_return_set_of_required_size_within_required_range() {
-//        given
-        RandomNumberGenerable numberGenerator = new NumberGeneratorTestImpl();
-        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(LocalDateTime.now());
-        NumberGeneratorFacade numberGeneratorFacade = new NumberGeneratorConfiguration().createForTest(numberReceiverFacade, numberGenerator, winningNumbersRepository);
-//        when
-        WinningNumbersDto winningNumbers = numberGeneratorFacade.generateWinningNumbers();
-        Set<Integer> numbers = winningNumbers.winningNumbers().stream().filter(num -> num >= 1 && num <= 50).collect(Collectors.toSet());
-//        then
-        assertThat(winningNumbers.winningNumbers().size()).isEqualTo(5);
-        assertThat(numbers.size()).isEqualTo(5);
+    void shouldGenerateAndSaveWinningNumbers() {
+        // given
+        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(drawDate);
+        when(numberGenerator.generate()).thenReturn(validNumbers);
+
+        when(winningNumbersRepository.save(any(WinningNumbers.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        // when
+        WinningNumbersDto result = numberGeneratorFacade.generateWinningNumbers();
+
+        // then
+        assertThat(result.drawDate()).isEqualTo(drawDate);
+        assertThat(result.mainNumbers()).isEqualTo(validNumbers.mainNumbers());
+        assertThat(result.euroNumbers()).isEqualTo(validNumbers.euroNumbers());
+
+        ArgumentCaptor<WinningNumbers> captor =
+                ArgumentCaptor.forClass(WinningNumbers.class);
+
+        verify(winningNumbersRepository).save(captor.capture());
+
+        WinningNumbers savedNumbers = captor.getValue();
+
+        assertThat(savedNumbers.drawDate()).isEqualTo(drawDate);
+        assertThat(savedNumbers.mainNumbers()).isEqualTo(Set.of(1, 2, 3, 4, 5));
+        assertThat(savedNumbers.euroNumbers()).isEqualTo(Set.of(1, 2));
     }
 
     @Test
-    public void it_should_throw_an_exception_when_number_not_in_range() {
-//        given
-        Set<Integer> numbersOutOfRange = Set.of(1, 2, 3, 4, 60);
-        RandomNumberGenerable numberGenerator = new NumberGeneratorTestImpl(numbersOutOfRange);
-        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(LocalDateTime.now());
-        NumberGeneratorFacade numberGeneratorFacade = new NumberGeneratorConfiguration().createForTest(numberReceiverFacade, numberGenerator, winningNumbersRepository);
-//        when
-//        then
-        assertThrows(IllegalStateException.class, numberGeneratorFacade::generateWinningNumbers, "Number out of range!");
-    }
-
-    @Test
-    public void it_should_return_collection_of_unique_values() {
-//        given
-        RandomNumberGenerable numberGenerator = new NumberGeneratorTestImpl();
-        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(LocalDateTime.now());
-        NumberGeneratorFacade numberGeneratorFacade = new NumberGeneratorConfiguration().createForTest(numberReceiverFacade, numberGenerator, winningNumbersRepository);
-//        when
-        WinningNumbersDto winningNumbersDto = numberGeneratorFacade.generateWinningNumbers();
-//        then
-        int size = winningNumbersDto.winningNumbers().stream().collect(Collectors.toSet()).size();
-        assertThat(size).isEqualTo(5);
-    }
-
-    @Test
-    public void it_should_return_winning_numbers_by_given_date() {
-//        given
-        LocalDateTime nextDrawDate = LocalDateTime.of(2026, 1, 17, 12, 0, 0);
-        Set<Integer> randomWinningNumbers = Set.of(1, 2, 3, 4, 5);
-        String id = "SecretId";
-        WinningNumbers winningNumbers = WinningNumbers.builder()
-                .drawDate(nextDrawDate)
-                .id(id)
-                .winningNumbers(randomWinningNumbers)
+    void shouldNotSaveNumbersWhenMainNumbersAreOutOfRange() {
+        // given
+        GeneratedNumbers invalidNumbers = GeneratedNumbers.builder()
+                .mainNumbers(Set.of(1, 2, 3, 4, 60))
+                .euroNumbers(Set.of(1, 2))
                 .build();
-        winningNumbersRepository.save(winningNumbers);
-        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(nextDrawDate);
-        RandomNumberGenerable numberGenerator = new NumberGeneratorTestImpl();
-        NumberGeneratorFacade numberGeneratorFacade = new NumberGeneratorConfiguration().createForTest(numberReceiverFacade, numberGenerator, winningNumbersRepository);
-//        when
-        WinningNumbersDto winningNumbersDto = numberGeneratorFacade.retrieveWinningNumbersByDrawDate(nextDrawDate);
-//        then
-        WinningNumbersDto expectedWinningNumbers = WinningNumbersDto.builder()
-                .winningNumbers(randomWinningNumbers)
-                .drawDate(nextDrawDate)
-                .build();
-        assertThat(expectedWinningNumbers).isEqualTo(winningNumbersDto);
+
+        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(drawDate);
+        when(numberGenerator.generate()).thenReturn(invalidNumbers);
+
+        // when / then
+        assertThrows(
+                IllegalStateException.class,
+                () -> numberGeneratorFacade.generateWinningNumbers()
+        );
+
+        verify(winningNumbersRepository, never()).save(any());
     }
 
     @Test
-    public void it_should_throw_an_exception_when_fail_to_retrieve_numbers_by_given_date() {
-//        given
-        LocalDateTime nextDrawDate = LocalDateTime.of(2026, 1, 17, 12, 0, 0);
-        RandomNumberGenerable numberGenerator = new NumberGeneratorTestImpl();
-        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(LocalDateTime.now());
-        NumberGeneratorFacade numberGeneratorFacade = new NumberGeneratorConfiguration().createForTest(numberReceiverFacade, numberGenerator, winningNumbersRepository);
-//        when
-//        then
-        assertThrows(WinningNumbersNotFoundException.class, () -> numberGeneratorFacade.retrieveWinningNumbersByDrawDate(nextDrawDate), "numbers not found");
+    void shouldNotSaveNumbersWhenEuroNumbersAreOutOfRange() {
+        // given
+        GeneratedNumbers invalidNumbers = GeneratedNumbers.builder()
+                .mainNumbers(Set.of(1, 2, 3, 4, 5))
+                .euroNumbers(Set.of(1, 11))
+                .build();
+
+        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(drawDate);
+        when(numberGenerator.generate()).thenReturn(invalidNumbers);
+
+        // when / then
+        assertThrows(
+                IllegalStateException.class,
+                () -> numberGeneratorFacade.generateWinningNumbers()
+        );
+
+        verify(winningNumbersRepository, never()).save(any());
     }
 
     @Test
-    public void it_should_return_true_if_numbers_are_generated_by_given_date() {
-//        given
-        LocalDateTime nextDrawDate = LocalDateTime.of(2026, 1, 17, 12, 0, 0);
-        Set<Integer> randomWinningNumbers = Set.of(1, 2, 3, 4, 5);
-        String id = "SecretId";
-        WinningNumbers winningNumbers = WinningNumbers.builder()
-                .drawDate(nextDrawDate)
-                .id(id)
-                .winningNumbers(randomWinningNumbers)
+    void shouldThrowExceptionWhenMainNumbersCountIsInvalid() {
+        // given
+        GeneratedNumbers invalidNumbers = GeneratedNumbers.builder()
+                .mainNumbers(Set.of(1, 2, 3, 4))
+                .euroNumbers(Set.of(1, 2))
                 .build();
-        winningNumbersRepository.save(winningNumbers);
-        RandomNumberGenerable numberGenerator = new NumberGeneratorTestImpl();
-        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(nextDrawDate);
-        NumberGeneratorFacade numberGeneratorFacade = new NumberGeneratorConfiguration().createForTest(numberReceiverFacade, numberGenerator, winningNumbersRepository);
-//        when
-        boolean areWinningNumbersGeneratedByDate = numberGeneratorFacade.areWinningNumbersGeneratedByDate();
-//        then
-        assertTrue(areWinningNumbersGeneratedByDate);
+
+        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(drawDate);
+        when(numberGenerator.generate()).thenReturn(invalidNumbers);
+
+        // when / then
+        assertThrows(
+                IllegalStateException.class,
+                () -> numberGeneratorFacade.generateWinningNumbers()
+        );
+
+        verify(winningNumbersRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEuroNumbersCountIsInvalid() {
+        // given
+        GeneratedNumbers invalidNumbers = GeneratedNumbers.builder()
+                .mainNumbers(Set.of(1, 2, 3, 4, 5))
+                .euroNumbers(Set.of(1))
+                .build();
+
+        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(drawDate);
+        when(numberGenerator.generate()).thenReturn(invalidNumbers);
+
+        // when / then
+        assertThrows(
+                IllegalStateException.class,
+                () -> numberGeneratorFacade.generateWinningNumbers()
+        );
+
+        verify(winningNumbersRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldRetrieveWinningNumbersByGivenDrawDate() {
+        // given
+        WinningNumbers savedNumbers = WinningNumbers.builder()
+                .id("test-id")
+                .drawDate(drawDate)
+                .mainNumbers(Set.of(1, 2, 3, 4, 5))
+                .euroNumbers(Set.of(1, 2))
+                .build();
+
+        when(winningNumbersRepository.findNumbersByDrawDate(drawDate))
+                .thenReturn(Optional.of(savedNumbers));
+
+        // when
+        WinningNumbersDto result =
+                numberGeneratorFacade.retrieveWinningNumbersByDrawDate(drawDate);
+
+        // then
+        assertThat(result.drawDate()).isEqualTo(drawDate);
+        assertThat(result.mainNumbers()).isEqualTo(savedNumbers.mainNumbers());
+        assertThat(result.euroNumbers()).isEqualTo(savedNumbers.euroNumbers());
+
+        verify(winningNumbersRepository).findNumbersByDrawDate(drawDate);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenWinningNumbersDoNotExistForGivenDate() {
+        // given
+        when(winningNumbersRepository.findNumbersByDrawDate(drawDate))
+                .thenReturn(Optional.empty());
+
+        // when / then
+        assertThrows(
+                WinningNumbersNotFoundException.class,
+                () -> numberGeneratorFacade.retrieveWinningNumbersByDrawDate(drawDate)
+        );
+
+        verify(winningNumbersRepository).findNumbersByDrawDate(drawDate);
+    }
+
+    @Test
+    void shouldReturnTrueWhenWinningNumbersExistForGivenDate() {
+        // given
+        when(winningNumbersRepository.existsByDrawDate(drawDate))
+                .thenReturn(true);
+
+        // when
+        boolean result =
+                numberGeneratorFacade.areWinningNumbersGeneratedByDate(drawDate);
+
+        // then
+        assertThat(result).isTrue();
+
+        verify(winningNumbersRepository).existsByDrawDate(drawDate);
+        verifyNoInteractions(numberReceiverFacade);
+    }
+
+    @Test
+    void shouldReturnFalseWhenWinningNumbersDoNotExistForGivenDate() {
+        // given
+        when(winningNumbersRepository.existsByDrawDate(drawDate))
+                .thenReturn(false);
+
+        // when
+        boolean result =
+                numberGeneratorFacade.areWinningNumbersGeneratedByDate(drawDate);
+
+        // then
+        assertThat(result).isFalse();
+
+        verify(winningNumbersRepository).existsByDrawDate(drawDate);
+        verifyNoInteractions(numberReceiverFacade);
     }
 }
