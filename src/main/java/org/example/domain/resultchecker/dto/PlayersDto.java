@@ -1,4 +1,4 @@
-package org.example.domain.resultchecker.Dto;
+package org.example.domain.resultchecker.dto;
 
 import lombok.Builder;
 

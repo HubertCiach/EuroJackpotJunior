@@ -1,8 +1,8 @@
 package org.example.domain.resultannouncer;
 
-import org.example.domain.resultannouncer.Dto.ResponseDto;
-import org.example.domain.resultannouncer.Dto.ResultAnnouncerResponseDto;
-import org.example.domain.resultchecker.Dto.ResultDto;
+import org.example.domain.resultannouncer.dto.ResponseDto;
+import org.example.domain.resultannouncer.dto.ResultAnnouncerResponseDto;
+import org.example.domain.resultchecker.dto.ResultDto;
 import org.example.domain.resultchecker.PlayerResultNotFoundException;
 import org.example.domain.resultchecker.ResultCheckerFacade;
 import org.example.domain.resultchecker.WinningCombination;

@@ -1,7 +1,7 @@
 package org.example.infrastructure.resultannouncer.controller;
 
 import lombok.AllArgsConstructor;
-import org.example.domain.resultannouncer.Dto.ResultAnnouncerResponseDto;
+import org.example.domain.resultannouncer.dto.ResultAnnouncerResponseDto;
 import org.example.domain.resultannouncer.ResultAnnouncerFacade;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

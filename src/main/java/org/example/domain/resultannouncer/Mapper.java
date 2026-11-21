@@ -1,6 +1,6 @@
 package org.example.domain.resultannouncer;
 
-import org.example.domain.resultannouncer.Dto.ResponseDto;
+import org.example.domain.resultannouncer.dto.ResponseDto;
 
 public class Mapper {
     static ResponseDto mapToResponseDto(IsWinnerResult isWinnerResult) {

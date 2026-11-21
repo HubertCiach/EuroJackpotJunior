@@ -234,4 +234,67 @@ class NumberGeneratorFacadeTest {
         verify(winningNumbersRepository).existsByDrawDate(drawDate);
         verifyNoInteractions(numberReceiverFacade);
     }
+
+    @Test
+    void shouldReturnExistingWinningNumbersWithoutGeneratingNewOnes() {
+        // given
+        WinningNumbers existingNumbers = WinningNumbers.builder()
+                .id("existing-id")
+                .drawDate(drawDate)
+                .mainNumbers(Set.of(1, 2, 3, 4, 5))
+                .euroNumbers(Set.of(1, 2))
+                .build();
+
+        when(numberReceiverFacade.retrieveNextDrawDate()).thenReturn(drawDate);
+        when(winningNumbersRepository.findNumbersByDrawDate(drawDate)).thenReturn(Optional.of(existingNumbers));
+
+        // when
+        WinningNumbersDto result = numberGeneratorFacade.generateWinningNumbers();
+
+        // then
+        assertThat(result.drawDate()).isEqualTo(drawDate);
+        assertThat(result.mainNumbers()).isEqualTo(existingNumbers.mainNumbers());
+        assertThat(result.euroNumbers()).isEqualTo(existingNumbers.euroNumbers());
+
+        verify(numberGenerator, never()).generate();
+        verify(winningNumbersRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldReturnExistingNumbersWhenAnotherProcessSavedThemFirst() {
+        // given
+        WinningNumbers existingNumbers = WinningNumbers.builder()
+                .id("existing-id")
+                .drawDate(drawDate)
+                .mainNumbers(Set.of(1, 2, 3, 4, 5))
+                .euroNumbers(Set.of(1, 2))
+                .build();
+
+        when(numberReceiverFacade.retrieveNextDrawDate())
+                .thenReturn(drawDate);
+
+        when(winningNumbersRepository.findNumbersByDrawDate(drawDate))
+                .thenReturn(Optional.empty(), Optional.of(existingNumbers));
+
+        when(numberGenerator.generate()).thenReturn(validNumbers);
+
+        when(winningNumbersRepository.save(any(WinningNumbers.class)))
+                .thenThrow(new org.springframework.dao.DuplicateKeyException(
+                        "Duplicate draw date"
+                ));
+
+        // when
+        WinningNumbersDto result =
+                numberGeneratorFacade.generateWinningNumbers();
+
+        // then
+        assertThat(result.mainNumbers())
+                .isEqualTo(existingNumbers.mainNumbers());
+
+        assertThat(result.euroNumbers())
+                .isEqualTo(existingNumbers.euroNumbers());
+
+        verify(winningNumbersRepository, times(2))
+                .findNumbersByDrawDate(drawDate);
+    }
 }

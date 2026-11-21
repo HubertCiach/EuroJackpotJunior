@@ -1,16 +1,12 @@
 spring:
-  redis:
-    host: ${REDIS_HOST:localhost}
-    port: ${REDIS_PORT:63792}
-    cache:
-      type: redis
-      redis:
-        time-to-live: PT1S
   main:
     allow-bean-definition-overriding: true
   data:
     mongodb:
-      uri: mongodb://admin:admin@localhost:27017/lotto-web
+      uri: mongodb://admin:admin@localhost:27017/eurojackpot-web?authSource=eurojackpot-web
+      auto-index-creation: true
+      username: ${MONGO_USERNAME}
+      password: ${MONGO_PASSWORD}
 
 eurojackpot:
   number-generator:

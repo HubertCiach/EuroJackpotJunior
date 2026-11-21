@@ -1,7 +1,7 @@
 package org.example.domain.resultchecker;
 
 import org.example.domain.numberreceiver.dto.TicketDto;
-import org.example.domain.resultchecker.Dto.ResultDto;
+import org.example.domain.resultchecker.dto.ResultDto;
 
 import java.util.List;
 

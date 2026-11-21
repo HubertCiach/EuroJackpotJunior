@@ -1,4 +1,4 @@
-package org.example.domain.loginandregister.Dto;
+package org.example.domain.loginandregister.dto;
 
 import lombok.Builder;
 

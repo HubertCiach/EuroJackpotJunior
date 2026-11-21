@@ -1,9 +1,9 @@
 package org.example.domain.loginandregister;
 
 import lombok.AllArgsConstructor;
-import org.example.domain.loginandregister.Dto.RegisterUserDto;
-import org.example.domain.loginandregister.Dto.RegistrationResultDto;
-import org.example.domain.loginandregister.Dto.UserDto;
+import org.example.domain.loginandregister.dto.RegisterUserDto;
+import org.example.domain.loginandregister.dto.RegistrationResultDto;
+import org.example.domain.loginandregister.dto.UserDto;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Component;
 

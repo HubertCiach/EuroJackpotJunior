@@ -1,6 +1,7 @@
 
 package org.example.domain.resultchecker;
 
+import org.example.domain.AdjustableClock;
 import org.example.domain.numbergenerator.NumberGeneratorFacade;
 import org.example.domain.numbergenerator.dto.WinningNumbersDto;
 import org.example.domain.numberreceiver.NumberReceiverFacade;
@@ -11,7 +12,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
+import java.time.LocalTime;
+import java.time.ZoneId;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -42,14 +44,24 @@ class ResultCheckerFacadeTest {
 
     private ResultCheckerFacade resultCheckerFacade;
 
+    private AdjustableClock clock;
+
+
+
     @BeforeEach
     void setUp() {
+        clock = AdjustableClock.ofLocalDateAndLocalTime(
+                DRAW_DATE.toLocalDate(),
+                DRAW_DATE.toLocalTime(),
+                ZoneId.of("Europe/Warsaw")
+        );
         resultCheckerFacade = new ResultCheckerFacade(
                 numberGeneratorFacade,
                 numberReceiverFacade,
                 new WinnerRetriever(),
                 playerRepository,
-                drawProcessingRepository
+                drawProcessingRepository,
+                clock
         );
     }
 

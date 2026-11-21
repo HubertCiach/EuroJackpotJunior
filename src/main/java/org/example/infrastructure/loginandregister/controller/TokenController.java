@@ -16,7 +16,7 @@ public class TokenController {
 
     private final JwtAuthenticatorFacade jwtAuthenticatorFacade;
 
-    @PostMapping("/token")
+    @PostMapping("/api/auth/token")
     public ResponseEntity<JwtResponseDto> authenticateAndGenerateToken(@Valid @RequestBody LoginRequestDto loginRequestDto) {
         final JwtResponseDto jwtResponseDto = jwtAuthenticatorFacade.authenticateAndGenerateToken(loginRequestDto);
         return ResponseEntity.ok(jwtResponseDto);

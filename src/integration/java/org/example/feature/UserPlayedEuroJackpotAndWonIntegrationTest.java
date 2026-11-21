@@ -6,8 +6,8 @@ import org.example.domain.AdjustableClock;
 import org.example.domain.numbergenerator.NumberGeneratorFacade;
 import org.example.domain.numbergenerator.dto.WinningNumbersDto;
 import org.example.domain.numberreceiver.dto.NumberReceiverResponseDto;
-import org.example.domain.resultannouncer.Dto.ResultAnnouncerResponseDto;
-import org.example.domain.resultchecker.Dto.ResultDto;
+import org.example.domain.resultannouncer.dto.ResultAnnouncerResponseDto;
+import org.example.domain.resultchecker.dto.ResultDto;
 import org.example.domain.resultchecker.ResultCheckerFacade;
 import org.example.domain.resultchecker.WinningCombination;
 import org.example.infrastructure.numbergenerator.scheduler.WinningNumbersScheduler;
@@ -30,7 +30,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-@ActiveProfiles("integration")
+
 public class UserPlayedEuroJackpotAndWonIntegrationTest extends BaseIntegrationTest {
 
     @Autowired

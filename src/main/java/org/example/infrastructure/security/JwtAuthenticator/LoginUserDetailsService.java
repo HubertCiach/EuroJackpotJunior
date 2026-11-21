@@ -1,7 +1,7 @@
 package org.example.infrastructure.security.JwtAuthenticator;
 
 import lombok.AllArgsConstructor;
-import org.example.domain.loginandregister.Dto.UserDto;
+import org.example.domain.loginandregister.dto.UserDto;
 import org.example.domain.loginandregister.LoginAndRegisterFacade;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;

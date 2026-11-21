@@ -1,8 +1,8 @@
 package org.example.infrastructure.loginandregister.controller;
 
 import lombok.AllArgsConstructor;
-import org.example.domain.loginandregister.Dto.RegisterUserDto;
-import org.example.domain.loginandregister.Dto.RegistrationResultDto;
+import org.example.domain.loginandregister.dto.RegisterUserDto;
+import org.example.domain.loginandregister.dto.RegistrationResultDto;
 import org.example.domain.loginandregister.LoginAndRegisterFacade;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +17,7 @@ public class RegisterController {
     private final LoginAndRegisterFacade loginAndRegisterFacade;
     private final PasswordEncoder bCryptPasswordEncoder;
 
-    @PostMapping("/register")
+    @PostMapping("/api/auth/register")
     public ResponseEntity<RegistrationResultDto> register(@RequestBody RegisterUserDto registerUserDto) {
         String encodedPassword = bCryptPasswordEncoder.encode(registerUserDto.password());
         RegistrationResultDto registerResult = loginAndRegisterFacade.registerUser(

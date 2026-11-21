@@ -1,4 +1,4 @@
-package org.example.domain.resultannouncer.Dto;
+package org.example.domain.resultannouncer.dto;
 
 import java.io.Serializable;
 
